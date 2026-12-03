@@ -1,0 +1,184 @@
+default:
+all_set:
+  metrics:
+    shelly.connected:
+      enabled: true
+      attributes: ["shelly.interface"]
+    shelly.device.ram_free:
+      enabled: true
+    shelly.device.up:
+      enabled: true
+    shelly.device.uptime:
+      enabled: true
+    shelly.input.state:
+      enabled: true
+      attributes: ["shelly.component"]
+    shelly.switch.current:
+      enabled: true
+      attributes: ["shelly.component"]
+    shelly.switch.energy_returned_total:
+      enabled: true
+      attributes: ["shelly.component"]
+    shelly.switch.energy_total:
+      enabled: true
+      attributes: ["shelly.component"]
+    shelly.switch.frequency:
+      enabled: true
+      attributes: ["shelly.component"]
+    shelly.switch.output:
+      enabled: true
+      attributes: ["shelly.component"]
+    shelly.switch.power:
+      enabled: true
+      attributes: ["shelly.component"]
+    shelly.switch.temperature:
+      enabled: true
+      attributes: ["shelly.component"]
+    shelly.switch.voltage:
+      enabled: true
+      attributes: ["shelly.component"]
+    shelly.wifi.rssi:
+      enabled: true
+  resource_attributes:
+    shelly.device.gen:
+      enabled: true
+    shelly.device.id:
+      enabled: true
+    shelly.device.mac:
+      enabled: true
+    shelly.device.model:
+      enabled: true
+reaggregate_set:
+  metrics:
+    shelly.connected:
+      enabled: true
+      attributes: []
+    shelly.device.ram_free:
+      enabled: true
+    shelly.device.up:
+      enabled: true
+    shelly.device.uptime:
+      enabled: true
+    shelly.input.state:
+      enabled: true
+      attributes: []
+    shelly.switch.current:
+      enabled: true
+      attributes: []
+    shelly.switch.energy_returned_total:
+      enabled: true
+      attributes: []
+    shelly.switch.energy_total:
+      enabled: true
+      attributes: []
+    shelly.switch.frequency:
+      enabled: true
+      attributes: []
+    shelly.switch.output:
+      enabled: true
+      attributes: []
+    shelly.switch.power:
+      enabled: true
+      attributes: []
+    shelly.switch.temperature:
+      enabled: true
+      attributes: []
+    shelly.switch.voltage:
+      enabled: true
+      attributes: []
+    shelly.wifi.rssi:
+      enabled: true
+  resource_attributes:
+    shelly.device.gen:
+      enabled: true
+    shelly.device.id:
+      enabled: true
+    shelly.device.mac:
+      enabled: true
+    shelly.device.model:
+      enabled: true
+none_set:
+  metrics:
+    shelly.connected:
+      enabled: false
+      attributes: ["shelly.interface"]
+    shelly.device.ram_free:
+      enabled: false
+    shelly.device.up:
+      enabled: false
+    shelly.device.uptime:
+      enabled: false
+    shelly.input.state:
+      enabled: false
+      attributes: ["shelly.component"]
+    shelly.switch.current:
+      enabled: false
+      attributes: ["shelly.component"]
+    shelly.switch.energy_returned_total:
+      enabled: false
+      attributes: ["shelly.component"]
+    shelly.switch.energy_total:
+      enabled: false
+      attributes: ["shelly.component"]
+    shelly.switch.frequency:
+      enabled: false
+      attributes: ["shelly.component"]
+    shelly.switch.output:
+      enabled: false
+      attributes: ["shelly.component"]
+    shelly.switch.power:
+      enabled: false
+      attributes: ["shelly.component"]
+    shelly.switch.temperature:
+      enabled: false
+      attributes: ["shelly.component"]
+    shelly.switch.voltage:
+      enabled: false
+      attributes: ["shelly.component"]
+    shelly.wifi.rssi:
+      enabled: false
+  resource_attributes:
+    shelly.device.gen:
+      enabled: false
+    shelly.device.id:
+      enabled: false
+    shelly.device.mac:
+      enabled: false
+    shelly.device.model:
+      enabled: false
+filter_set_include:
+  resource_attributes:
+    shelly.device.gen:
+      enabled: true
+      metrics_include:
+        - regexp: ".*"
+    shelly.device.id:
+      enabled: true
+      metrics_include:
+        - regexp: ".*"
+    shelly.device.mac:
+      enabled: true
+      metrics_include:
+        - regexp: ".*"
+    shelly.device.model:
+      enabled: true
+      metrics_include:
+        - regexp: ".*"
+filter_set_exclude:
+  resource_attributes:
+    shelly.device.gen:
+      enabled: true
+      metrics_exclude:
+        - regexp: ".*"
+    shelly.device.id:
+      enabled: true
+      metrics_exclude:
+        - strict: "shelly.device.id-val"
+    shelly.device.mac:
+      enabled: true
+      metrics_exclude:
+        - strict: "shelly.device.mac-val"
+    shelly.device.model:
+      enabled: true
+      metrics_exclude:
+        - strict: "shelly.device.model-val"

@@ -1,4 +1,4 @@
-module github.com/led0nk/shelly-receiver/receiver/shellyreceiver
+module github.com/led0nk/shelly-receiver
 
 go 1.26.0
 

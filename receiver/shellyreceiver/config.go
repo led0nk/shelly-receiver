@@ -16,6 +16,7 @@ import (
 var (
 	errMissingEndpoint = errors.New("missing receiver endpoint from config")
 	errIncompleteAuth  = errors.New("username and password must be set together")
+	errNoDevices       = errors.New("at least one device must be configured")
 )
 
 type Config struct {
@@ -31,6 +32,7 @@ type deviceConfig struct {
 
 	Username string              `mapstructure:"username"`
 	Password configopaque.String `mapstructure:"password"`
+	Alias    string              `mapstructure:"alias"`
 
 	_ struct{}
 }
@@ -38,6 +40,10 @@ type deviceConfig struct {
 // Validate the configuration passed through the OTEL config.yaml.
 func (cfg *Config) Validate() error {
 	var errs error
+
+	if len(cfg.Devices) == 0 {
+		errs = multierr.Append(errs, errNoDevices)
+	}
 
 	for _, device := range cfg.Devices {
 		err := device.Validate()

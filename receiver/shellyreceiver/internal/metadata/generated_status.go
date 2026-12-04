@@ -10,7 +10,7 @@ import (
 
 var (
 	Type      = component.MustNewType("shelly")
-	ScopeName = "github.com/led0nk/shelly-receiver/receiver/shellyreceiver/receiver/shellyreceiver"
+	ScopeName = "github.com/led0nk/shelly-receiver/receiver/shellyreceiver"
 )
 
 const (

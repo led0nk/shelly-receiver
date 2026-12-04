@@ -1,0 +1,190 @@
+resourceMetrics:
+  - resource:
+      attributes:
+        - key: shelly.device.gen
+          value:
+            intValue: "3"
+        - key: shelly.device.id
+          value:
+            stringValue: shelly1pmg3-28372f3966a4
+        - key: shelly.device.mac
+          value:
+            stringValue: 28372F3966A4
+        - key: shelly.device.model
+          value:
+            stringValue: S3SW-001P16EU
+    scopeMetrics:
+      - metrics:
+          - description: 1 if the given cloud/mqtt/ws interface is connected, otherwise 0.
+            gauge:
+              dataPoints:
+                - asInt: "1"
+                  attributes:
+                    - key: shelly.interface
+                      value:
+                        stringValue: cloud
+                  startTimeUnixNano: "1000000"
+                  timeUnixNano: "2000000"
+                - asInt: "0"
+                  attributes:
+                    - key: shelly.interface
+                      value:
+                        stringValue: mqtt
+                  startTimeUnixNano: "1000000"
+                  timeUnixNano: "2000000"
+                - asInt: "0"
+                  attributes:
+                    - key: shelly.interface
+                      value:
+                        stringValue: ws
+                  startTimeUnixNano: "1000000"
+                  timeUnixNano: "2000000"
+            name: shelly.connected
+            unit: "1"
+          - description: Free heap memory of the device.
+            gauge:
+              dataPoints:
+                - asInt: "134276"
+                  startTimeUnixNano: "1000000"
+                  timeUnixNano: "2000000"
+            name: shelly.device.ram_free
+            unit: By
+          - description: 1 if the last scrape of this device succeeded, otherwise 0.
+            gauge:
+              dataPoints:
+                - asInt: "1"
+                  startTimeUnixNano: "1000000"
+                  timeUnixNano: "2000000"
+            name: shelly.device.up
+            unit: "1"
+          - description: Uptime of the device.
+            gauge:
+              dataPoints:
+                - asInt: "410085"
+                  startTimeUnixNano: "1000000"
+                  timeUnixNano: "2000000"
+            name: shelly.device.uptime
+            unit: s
+          - description: 1 if the physical input is engaged, otherwise 0.
+            gauge:
+              dataPoints:
+                - asInt: "0"
+                  attributes:
+                    - key: shelly.component
+                      value:
+                        stringValue: input:0
+                  startTimeUnixNano: "1000000"
+                  timeUnixNano: "2000000"
+            name: shelly.input.state
+            unit: "1"
+          - description: Current of the switch component.
+            gauge:
+              dataPoints:
+                - asDouble: 0.698
+                  attributes:
+                    - key: shelly.component
+                      value:
+                        stringValue: switch:0
+                  startTimeUnixNano: "1000000"
+                  timeUnixNano: "2000000"
+            name: shelly.switch.current
+            unit: A
+          - description: Total energy returned, cumulative.
+            name: shelly.switch.energy_returned_total
+            sum:
+              aggregationTemporality: 2
+              dataPoints:
+                - asDouble: 0
+                  attributes:
+                    - key: shelly.component
+                      value:
+                        stringValue: switch:0
+                  startTimeUnixNano: "1000000"
+                  timeUnixNano: "2000000"
+              isMonotonic: true
+            unit: W.h
+          - description: Total energy consumed, cumulative.
+            name: shelly.switch.energy_total
+            sum:
+              aggregationTemporality: 2
+              dataPoints:
+                - asDouble: 13529.523
+                  attributes:
+                    - key: shelly.component
+                      value:
+                        stringValue: switch:0
+                  startTimeUnixNano: "1000000"
+                  timeUnixNano: "2000000"
+              isMonotonic: true
+            unit: W.h
+          - description: Line frequency.
+            gauge:
+              dataPoints:
+                - asDouble: 50
+                  attributes:
+                    - key: shelly.component
+                      value:
+                        stringValue: switch:0
+                  startTimeUnixNano: "1000000"
+                  timeUnixNano: "2000000"
+            name: shelly.switch.frequency
+            unit: Hz
+          - description: 1 if the switch output is on, otherwise 0.
+            gauge:
+              dataPoints:
+                - asInt: "1"
+                  attributes:
+                    - key: shelly.component
+                      value:
+                        stringValue: switch:0
+                  startTimeUnixNano: "1000000"
+                  timeUnixNano: "2000000"
+            name: shelly.switch.output
+            unit: "1"
+          - description: Instantaneous power of the switch component.
+            gauge:
+              dataPoints:
+                - asDouble: 118.3
+                  attributes:
+                    - key: shelly.component
+                      value:
+                        stringValue: switch:0
+                  startTimeUnixNano: "1000000"
+                  timeUnixNano: "2000000"
+            name: shelly.switch.power
+            unit: W
+          - description: Internal temperature of the switch component.
+            gauge:
+              dataPoints:
+                - asDouble: 44.3
+                  attributes:
+                    - key: shelly.component
+                      value:
+                        stringValue: switch:0
+                  startTimeUnixNano: "1000000"
+                  timeUnixNano: "2000000"
+            name: shelly.switch.temperature
+            unit: Cel
+          - description: Voltage of the switch component.
+            gauge:
+              dataPoints:
+                - asDouble: 227.4
+                  attributes:
+                    - key: shelly.component
+                      value:
+                        stringValue: switch:0
+                  startTimeUnixNano: "1000000"
+                  timeUnixNano: "2000000"
+            name: shelly.switch.voltage
+            unit: V
+          - description: WiFi signal strength of the device.
+            gauge:
+              dataPoints:
+                - asInt: "-37"
+                  startTimeUnixNano: "1000000"
+                  timeUnixNano: "2000000"
+            name: shelly.wifi.rssi
+            unit: dB
+        scope:
+          name: github.com/led0nk/shelly-receiver/receiver/shellyreceiver
+          version: latest

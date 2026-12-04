@@ -149,7 +149,25 @@ func TestScraperAliasAttribute(t *testing.T) {
 	actual, err := scraper.scrape(t.Context())
 	require.NoError(t, err)
 
-	aliasAttr, ok := actual.ResourceMetrics().At(0).Resource().Attributes().Get("shelly.device.alias")
-	assert.True(t, ok)
-	assert.Equal(t, "wall_rack_mount", aliasAttr.Str())
+	require.Positive(t, actual.ResourceMetrics().Len())
+	metrics := actual.ResourceMetrics().At(0).ScopeMetrics().At(0).Metrics()
+
+	found := false
+	for i := 0; i < metrics.Len(); i++ {
+		metric := metrics.At(i)
+		if metric.Name() != "shelly.device.up" {
+			continue
+		}
+		found = true
+		dataPoints := metric.Gauge().DataPoints()
+		require.Positive(t, dataPoints.Len())
+		aliasAttr, ok := dataPoints.At(0).Attributes().Get("shelly.device.alias")
+		assert.True(t, ok, "shelly.device.alias must be a datapoint attribute")
+		assert.Equal(t, "wall_rack_mount", aliasAttr.Str())
+
+		idAttr, ok := dataPoints.At(0).Attributes().Get("shelly.device.id")
+		assert.True(t, ok, "shelly.device.id must be a datapoint attribute")
+		assert.Equal(t, "shelly1pmg3-28372f3966a4", idAttr.Str())
+	}
+	assert.True(t, found, "shelly.device.up must be present")
 }

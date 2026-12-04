@@ -4,6 +4,7 @@ package metadata
 
 import (
 	"fmt"
+	"slices"
 
 	"go.opentelemetry.io/collector/confmap"
 	"go.opentelemetry.io/collector/filter"
@@ -13,7 +14,9 @@ import (
 type ShellyConnectedMetricAttributeKey string
 
 const (
-	ShellyConnectedMetricAttributeKeyShellyInterface ShellyConnectedMetricAttributeKey = "shelly.interface"
+	ShellyConnectedMetricAttributeKeyShellyDeviceAlias ShellyConnectedMetricAttributeKey = "shelly.device.alias"
+	ShellyConnectedMetricAttributeKeyShellyDeviceID    ShellyConnectedMetricAttributeKey = "shelly.device.id"
+	ShellyConnectedMetricAttributeKeyShellyInterface   ShellyConnectedMetricAttributeKey = "shelly.interface"
 )
 
 // ShellyConnectedMetricConfig provides config for the shelly.connected metric.
@@ -42,10 +45,13 @@ func (ms *ShellyConnectedMetricConfig) Unmarshal(parser *confmap.Conf) error {
 func (ms *ShellyConnectedMetricConfig) Validate() error {
 	for _, val := range ms.EnabledAttributes {
 		switch val {
-		case ShellyConnectedMetricAttributeKeyShellyInterface:
+		case ShellyConnectedMetricAttributeKeyShellyDeviceAlias, ShellyConnectedMetricAttributeKeyShellyDeviceID, ShellyConnectedMetricAttributeKeyShellyInterface:
 		default:
-			return fmt.Errorf("metric shelly.connected doesn't have an attribute %v, valid attributes: [shelly.interface]", val)
+			return fmt.Errorf("metric shelly.connected doesn't have an attribute %v, valid attributes: [shelly.device.alias, shelly.device.id, shelly.interface]", val)
 		}
+	}
+	if !slices.Contains(ms.EnabledAttributes, ShellyConnectedMetricAttributeKeyShellyDeviceID) {
+		return fmt.Errorf("shelly.device.id is a required attribute for shelly.connected metric and must be included")
 	}
 
 	switch ms.AggregationStrategy {
@@ -57,10 +63,21 @@ func (ms *ShellyConnectedMetricConfig) Validate() error {
 	return nil
 }
 
+// ShellyDeviceRAMFreeMetricAttributeKey specifies the key of an attribute for the shelly.device.ram_free metric.
+type ShellyDeviceRAMFreeMetricAttributeKey string
+
+const (
+	ShellyDeviceRAMFreeMetricAttributeKeyShellyDeviceAlias ShellyDeviceRAMFreeMetricAttributeKey = "shelly.device.alias"
+	ShellyDeviceRAMFreeMetricAttributeKeyShellyDeviceID    ShellyDeviceRAMFreeMetricAttributeKey = "shelly.device.id"
+)
+
 // ShellyDeviceRAMFreeMetricConfig provides config for the shelly.device.ram_free metric.
 type ShellyDeviceRAMFreeMetricConfig struct {
 	Enabled          bool `mapstructure:"enabled"`
 	enabledSetByUser bool
+
+	AggregationStrategy string                                  `mapstructure:"aggregation_strategy"`
+	EnabledAttributes   []ShellyDeviceRAMFreeMetricAttributeKey `mapstructure:"attributes"`
 }
 
 func (ms *ShellyDeviceRAMFreeMetricConfig) Unmarshal(parser *confmap.Conf) error {
@@ -77,10 +94,42 @@ func (ms *ShellyDeviceRAMFreeMetricConfig) Unmarshal(parser *confmap.Conf) error
 	return nil
 }
 
+func (ms *ShellyDeviceRAMFreeMetricConfig) Validate() error {
+	for _, val := range ms.EnabledAttributes {
+		switch val {
+		case ShellyDeviceRAMFreeMetricAttributeKeyShellyDeviceAlias, ShellyDeviceRAMFreeMetricAttributeKeyShellyDeviceID:
+		default:
+			return fmt.Errorf("metric shelly.device.ram_free doesn't have an attribute %v, valid attributes: [shelly.device.alias, shelly.device.id]", val)
+		}
+	}
+	if !slices.Contains(ms.EnabledAttributes, ShellyDeviceRAMFreeMetricAttributeKeyShellyDeviceID) {
+		return fmt.Errorf("shelly.device.id is a required attribute for shelly.device.ram_free metric and must be included")
+	}
+
+	switch ms.AggregationStrategy {
+	case AggregationStrategySum, AggregationStrategyAvg, AggregationStrategyMin, AggregationStrategyMax:
+	default:
+		return fmt.Errorf("invalid aggregation strategy %q, valid strategies: [%s, %s, %s, %s]", ms.AggregationStrategy, AggregationStrategySum, AggregationStrategyAvg, AggregationStrategyMin, AggregationStrategyMax)
+	}
+
+	return nil
+}
+
+// ShellyDeviceUpMetricAttributeKey specifies the key of an attribute for the shelly.device.up metric.
+type ShellyDeviceUpMetricAttributeKey string
+
+const (
+	ShellyDeviceUpMetricAttributeKeyShellyDeviceAlias ShellyDeviceUpMetricAttributeKey = "shelly.device.alias"
+	ShellyDeviceUpMetricAttributeKeyShellyDeviceID    ShellyDeviceUpMetricAttributeKey = "shelly.device.id"
+)
+
 // ShellyDeviceUpMetricConfig provides config for the shelly.device.up metric.
 type ShellyDeviceUpMetricConfig struct {
 	Enabled          bool `mapstructure:"enabled"`
 	enabledSetByUser bool
+
+	AggregationStrategy string                             `mapstructure:"aggregation_strategy"`
+	EnabledAttributes   []ShellyDeviceUpMetricAttributeKey `mapstructure:"attributes"`
 }
 
 func (ms *ShellyDeviceUpMetricConfig) Unmarshal(parser *confmap.Conf) error {
@@ -97,10 +146,42 @@ func (ms *ShellyDeviceUpMetricConfig) Unmarshal(parser *confmap.Conf) error {
 	return nil
 }
 
+func (ms *ShellyDeviceUpMetricConfig) Validate() error {
+	for _, val := range ms.EnabledAttributes {
+		switch val {
+		case ShellyDeviceUpMetricAttributeKeyShellyDeviceAlias, ShellyDeviceUpMetricAttributeKeyShellyDeviceID:
+		default:
+			return fmt.Errorf("metric shelly.device.up doesn't have an attribute %v, valid attributes: [shelly.device.alias, shelly.device.id]", val)
+		}
+	}
+	if !slices.Contains(ms.EnabledAttributes, ShellyDeviceUpMetricAttributeKeyShellyDeviceID) {
+		return fmt.Errorf("shelly.device.id is a required attribute for shelly.device.up metric and must be included")
+	}
+
+	switch ms.AggregationStrategy {
+	case AggregationStrategySum, AggregationStrategyAvg, AggregationStrategyMin, AggregationStrategyMax:
+	default:
+		return fmt.Errorf("invalid aggregation strategy %q, valid strategies: [%s, %s, %s, %s]", ms.AggregationStrategy, AggregationStrategySum, AggregationStrategyAvg, AggregationStrategyMin, AggregationStrategyMax)
+	}
+
+	return nil
+}
+
+// ShellyDeviceUptimeMetricAttributeKey specifies the key of an attribute for the shelly.device.uptime metric.
+type ShellyDeviceUptimeMetricAttributeKey string
+
+const (
+	ShellyDeviceUptimeMetricAttributeKeyShellyDeviceAlias ShellyDeviceUptimeMetricAttributeKey = "shelly.device.alias"
+	ShellyDeviceUptimeMetricAttributeKeyShellyDeviceID    ShellyDeviceUptimeMetricAttributeKey = "shelly.device.id"
+)
+
 // ShellyDeviceUptimeMetricConfig provides config for the shelly.device.uptime metric.
 type ShellyDeviceUptimeMetricConfig struct {
 	Enabled          bool `mapstructure:"enabled"`
 	enabledSetByUser bool
+
+	AggregationStrategy string                                 `mapstructure:"aggregation_strategy"`
+	EnabledAttributes   []ShellyDeviceUptimeMetricAttributeKey `mapstructure:"attributes"`
 }
 
 func (ms *ShellyDeviceUptimeMetricConfig) Unmarshal(parser *confmap.Conf) error {
@@ -117,11 +198,34 @@ func (ms *ShellyDeviceUptimeMetricConfig) Unmarshal(parser *confmap.Conf) error 
 	return nil
 }
 
+func (ms *ShellyDeviceUptimeMetricConfig) Validate() error {
+	for _, val := range ms.EnabledAttributes {
+		switch val {
+		case ShellyDeviceUptimeMetricAttributeKeyShellyDeviceAlias, ShellyDeviceUptimeMetricAttributeKeyShellyDeviceID:
+		default:
+			return fmt.Errorf("metric shelly.device.uptime doesn't have an attribute %v, valid attributes: [shelly.device.alias, shelly.device.id]", val)
+		}
+	}
+	if !slices.Contains(ms.EnabledAttributes, ShellyDeviceUptimeMetricAttributeKeyShellyDeviceID) {
+		return fmt.Errorf("shelly.device.id is a required attribute for shelly.device.uptime metric and must be included")
+	}
+
+	switch ms.AggregationStrategy {
+	case AggregationStrategySum, AggregationStrategyAvg, AggregationStrategyMin, AggregationStrategyMax:
+	default:
+		return fmt.Errorf("invalid aggregation strategy %q, valid strategies: [%s, %s, %s, %s]", ms.AggregationStrategy, AggregationStrategySum, AggregationStrategyAvg, AggregationStrategyMin, AggregationStrategyMax)
+	}
+
+	return nil
+}
+
 // ShellyInputStateMetricAttributeKey specifies the key of an attribute for the shelly.input.state metric.
 type ShellyInputStateMetricAttributeKey string
 
 const (
-	ShellyInputStateMetricAttributeKeyShellyComponent ShellyInputStateMetricAttributeKey = "shelly.component"
+	ShellyInputStateMetricAttributeKeyShellyComponent   ShellyInputStateMetricAttributeKey = "shelly.component"
+	ShellyInputStateMetricAttributeKeyShellyDeviceAlias ShellyInputStateMetricAttributeKey = "shelly.device.alias"
+	ShellyInputStateMetricAttributeKeyShellyDeviceID    ShellyInputStateMetricAttributeKey = "shelly.device.id"
 )
 
 // ShellyInputStateMetricConfig provides config for the shelly.input.state metric.
@@ -150,10 +254,13 @@ func (ms *ShellyInputStateMetricConfig) Unmarshal(parser *confmap.Conf) error {
 func (ms *ShellyInputStateMetricConfig) Validate() error {
 	for _, val := range ms.EnabledAttributes {
 		switch val {
-		case ShellyInputStateMetricAttributeKeyShellyComponent:
+		case ShellyInputStateMetricAttributeKeyShellyComponent, ShellyInputStateMetricAttributeKeyShellyDeviceAlias, ShellyInputStateMetricAttributeKeyShellyDeviceID:
 		default:
-			return fmt.Errorf("metric shelly.input.state doesn't have an attribute %v, valid attributes: [shelly.component]", val)
+			return fmt.Errorf("metric shelly.input.state doesn't have an attribute %v, valid attributes: [shelly.component, shelly.device.alias, shelly.device.id]", val)
 		}
+	}
+	if !slices.Contains(ms.EnabledAttributes, ShellyInputStateMetricAttributeKeyShellyDeviceID) {
+		return fmt.Errorf("shelly.device.id is a required attribute for shelly.input.state metric and must be included")
 	}
 
 	switch ms.AggregationStrategy {
@@ -169,7 +276,9 @@ func (ms *ShellyInputStateMetricConfig) Validate() error {
 type ShellySwitchCurrentMetricAttributeKey string
 
 const (
-	ShellySwitchCurrentMetricAttributeKeyShellyComponent ShellySwitchCurrentMetricAttributeKey = "shelly.component"
+	ShellySwitchCurrentMetricAttributeKeyShellyComponent   ShellySwitchCurrentMetricAttributeKey = "shelly.component"
+	ShellySwitchCurrentMetricAttributeKeyShellyDeviceAlias ShellySwitchCurrentMetricAttributeKey = "shelly.device.alias"
+	ShellySwitchCurrentMetricAttributeKeyShellyDeviceID    ShellySwitchCurrentMetricAttributeKey = "shelly.device.id"
 )
 
 // ShellySwitchCurrentMetricConfig provides config for the shelly.switch.current metric.
@@ -198,10 +307,13 @@ func (ms *ShellySwitchCurrentMetricConfig) Unmarshal(parser *confmap.Conf) error
 func (ms *ShellySwitchCurrentMetricConfig) Validate() error {
 	for _, val := range ms.EnabledAttributes {
 		switch val {
-		case ShellySwitchCurrentMetricAttributeKeyShellyComponent:
+		case ShellySwitchCurrentMetricAttributeKeyShellyComponent, ShellySwitchCurrentMetricAttributeKeyShellyDeviceAlias, ShellySwitchCurrentMetricAttributeKeyShellyDeviceID:
 		default:
-			return fmt.Errorf("metric shelly.switch.current doesn't have an attribute %v, valid attributes: [shelly.component]", val)
+			return fmt.Errorf("metric shelly.switch.current doesn't have an attribute %v, valid attributes: [shelly.component, shelly.device.alias, shelly.device.id]", val)
 		}
+	}
+	if !slices.Contains(ms.EnabledAttributes, ShellySwitchCurrentMetricAttributeKeyShellyDeviceID) {
+		return fmt.Errorf("shelly.device.id is a required attribute for shelly.switch.current metric and must be included")
 	}
 
 	switch ms.AggregationStrategy {
@@ -217,7 +329,9 @@ func (ms *ShellySwitchCurrentMetricConfig) Validate() error {
 type ShellySwitchEnergyReturnedTotalMetricAttributeKey string
 
 const (
-	ShellySwitchEnergyReturnedTotalMetricAttributeKeyShellyComponent ShellySwitchEnergyReturnedTotalMetricAttributeKey = "shelly.component"
+	ShellySwitchEnergyReturnedTotalMetricAttributeKeyShellyComponent   ShellySwitchEnergyReturnedTotalMetricAttributeKey = "shelly.component"
+	ShellySwitchEnergyReturnedTotalMetricAttributeKeyShellyDeviceAlias ShellySwitchEnergyReturnedTotalMetricAttributeKey = "shelly.device.alias"
+	ShellySwitchEnergyReturnedTotalMetricAttributeKeyShellyDeviceID    ShellySwitchEnergyReturnedTotalMetricAttributeKey = "shelly.device.id"
 )
 
 // ShellySwitchEnergyReturnedTotalMetricConfig provides config for the shelly.switch.energy_returned_total metric.
@@ -246,10 +360,13 @@ func (ms *ShellySwitchEnergyReturnedTotalMetricConfig) Unmarshal(parser *confmap
 func (ms *ShellySwitchEnergyReturnedTotalMetricConfig) Validate() error {
 	for _, val := range ms.EnabledAttributes {
 		switch val {
-		case ShellySwitchEnergyReturnedTotalMetricAttributeKeyShellyComponent:
+		case ShellySwitchEnergyReturnedTotalMetricAttributeKeyShellyComponent, ShellySwitchEnergyReturnedTotalMetricAttributeKeyShellyDeviceAlias, ShellySwitchEnergyReturnedTotalMetricAttributeKeyShellyDeviceID:
 		default:
-			return fmt.Errorf("metric shelly.switch.energy_returned_total doesn't have an attribute %v, valid attributes: [shelly.component]", val)
+			return fmt.Errorf("metric shelly.switch.energy_returned_total doesn't have an attribute %v, valid attributes: [shelly.component, shelly.device.alias, shelly.device.id]", val)
 		}
+	}
+	if !slices.Contains(ms.EnabledAttributes, ShellySwitchEnergyReturnedTotalMetricAttributeKeyShellyDeviceID) {
+		return fmt.Errorf("shelly.device.id is a required attribute for shelly.switch.energy_returned_total metric and must be included")
 	}
 
 	switch ms.AggregationStrategy {
@@ -265,7 +382,9 @@ func (ms *ShellySwitchEnergyReturnedTotalMetricConfig) Validate() error {
 type ShellySwitchEnergyTotalMetricAttributeKey string
 
 const (
-	ShellySwitchEnergyTotalMetricAttributeKeyShellyComponent ShellySwitchEnergyTotalMetricAttributeKey = "shelly.component"
+	ShellySwitchEnergyTotalMetricAttributeKeyShellyComponent   ShellySwitchEnergyTotalMetricAttributeKey = "shelly.component"
+	ShellySwitchEnergyTotalMetricAttributeKeyShellyDeviceAlias ShellySwitchEnergyTotalMetricAttributeKey = "shelly.device.alias"
+	ShellySwitchEnergyTotalMetricAttributeKeyShellyDeviceID    ShellySwitchEnergyTotalMetricAttributeKey = "shelly.device.id"
 )
 
 // ShellySwitchEnergyTotalMetricConfig provides config for the shelly.switch.energy_total metric.
@@ -294,10 +413,13 @@ func (ms *ShellySwitchEnergyTotalMetricConfig) Unmarshal(parser *confmap.Conf) e
 func (ms *ShellySwitchEnergyTotalMetricConfig) Validate() error {
 	for _, val := range ms.EnabledAttributes {
 		switch val {
-		case ShellySwitchEnergyTotalMetricAttributeKeyShellyComponent:
+		case ShellySwitchEnergyTotalMetricAttributeKeyShellyComponent, ShellySwitchEnergyTotalMetricAttributeKeyShellyDeviceAlias, ShellySwitchEnergyTotalMetricAttributeKeyShellyDeviceID:
 		default:
-			return fmt.Errorf("metric shelly.switch.energy_total doesn't have an attribute %v, valid attributes: [shelly.component]", val)
+			return fmt.Errorf("metric shelly.switch.energy_total doesn't have an attribute %v, valid attributes: [shelly.component, shelly.device.alias, shelly.device.id]", val)
 		}
+	}
+	if !slices.Contains(ms.EnabledAttributes, ShellySwitchEnergyTotalMetricAttributeKeyShellyDeviceID) {
+		return fmt.Errorf("shelly.device.id is a required attribute for shelly.switch.energy_total metric and must be included")
 	}
 
 	switch ms.AggregationStrategy {
@@ -313,7 +435,9 @@ func (ms *ShellySwitchEnergyTotalMetricConfig) Validate() error {
 type ShellySwitchFrequencyMetricAttributeKey string
 
 const (
-	ShellySwitchFrequencyMetricAttributeKeyShellyComponent ShellySwitchFrequencyMetricAttributeKey = "shelly.component"
+	ShellySwitchFrequencyMetricAttributeKeyShellyComponent   ShellySwitchFrequencyMetricAttributeKey = "shelly.component"
+	ShellySwitchFrequencyMetricAttributeKeyShellyDeviceAlias ShellySwitchFrequencyMetricAttributeKey = "shelly.device.alias"
+	ShellySwitchFrequencyMetricAttributeKeyShellyDeviceID    ShellySwitchFrequencyMetricAttributeKey = "shelly.device.id"
 )
 
 // ShellySwitchFrequencyMetricConfig provides config for the shelly.switch.frequency metric.
@@ -342,10 +466,13 @@ func (ms *ShellySwitchFrequencyMetricConfig) Unmarshal(parser *confmap.Conf) err
 func (ms *ShellySwitchFrequencyMetricConfig) Validate() error {
 	for _, val := range ms.EnabledAttributes {
 		switch val {
-		case ShellySwitchFrequencyMetricAttributeKeyShellyComponent:
+		case ShellySwitchFrequencyMetricAttributeKeyShellyComponent, ShellySwitchFrequencyMetricAttributeKeyShellyDeviceAlias, ShellySwitchFrequencyMetricAttributeKeyShellyDeviceID:
 		default:
-			return fmt.Errorf("metric shelly.switch.frequency doesn't have an attribute %v, valid attributes: [shelly.component]", val)
+			return fmt.Errorf("metric shelly.switch.frequency doesn't have an attribute %v, valid attributes: [shelly.component, shelly.device.alias, shelly.device.id]", val)
 		}
+	}
+	if !slices.Contains(ms.EnabledAttributes, ShellySwitchFrequencyMetricAttributeKeyShellyDeviceID) {
+		return fmt.Errorf("shelly.device.id is a required attribute for shelly.switch.frequency metric and must be included")
 	}
 
 	switch ms.AggregationStrategy {
@@ -361,7 +488,9 @@ func (ms *ShellySwitchFrequencyMetricConfig) Validate() error {
 type ShellySwitchOutputMetricAttributeKey string
 
 const (
-	ShellySwitchOutputMetricAttributeKeyShellyComponent ShellySwitchOutputMetricAttributeKey = "shelly.component"
+	ShellySwitchOutputMetricAttributeKeyShellyComponent   ShellySwitchOutputMetricAttributeKey = "shelly.component"
+	ShellySwitchOutputMetricAttributeKeyShellyDeviceAlias ShellySwitchOutputMetricAttributeKey = "shelly.device.alias"
+	ShellySwitchOutputMetricAttributeKeyShellyDeviceID    ShellySwitchOutputMetricAttributeKey = "shelly.device.id"
 )
 
 // ShellySwitchOutputMetricConfig provides config for the shelly.switch.output metric.
@@ -390,10 +519,13 @@ func (ms *ShellySwitchOutputMetricConfig) Unmarshal(parser *confmap.Conf) error 
 func (ms *ShellySwitchOutputMetricConfig) Validate() error {
 	for _, val := range ms.EnabledAttributes {
 		switch val {
-		case ShellySwitchOutputMetricAttributeKeyShellyComponent:
+		case ShellySwitchOutputMetricAttributeKeyShellyComponent, ShellySwitchOutputMetricAttributeKeyShellyDeviceAlias, ShellySwitchOutputMetricAttributeKeyShellyDeviceID:
 		default:
-			return fmt.Errorf("metric shelly.switch.output doesn't have an attribute %v, valid attributes: [shelly.component]", val)
+			return fmt.Errorf("metric shelly.switch.output doesn't have an attribute %v, valid attributes: [shelly.component, shelly.device.alias, shelly.device.id]", val)
 		}
+	}
+	if !slices.Contains(ms.EnabledAttributes, ShellySwitchOutputMetricAttributeKeyShellyDeviceID) {
+		return fmt.Errorf("shelly.device.id is a required attribute for shelly.switch.output metric and must be included")
 	}
 
 	switch ms.AggregationStrategy {
@@ -409,7 +541,9 @@ func (ms *ShellySwitchOutputMetricConfig) Validate() error {
 type ShellySwitchPowerMetricAttributeKey string
 
 const (
-	ShellySwitchPowerMetricAttributeKeyShellyComponent ShellySwitchPowerMetricAttributeKey = "shelly.component"
+	ShellySwitchPowerMetricAttributeKeyShellyComponent   ShellySwitchPowerMetricAttributeKey = "shelly.component"
+	ShellySwitchPowerMetricAttributeKeyShellyDeviceAlias ShellySwitchPowerMetricAttributeKey = "shelly.device.alias"
+	ShellySwitchPowerMetricAttributeKeyShellyDeviceID    ShellySwitchPowerMetricAttributeKey = "shelly.device.id"
 )
 
 // ShellySwitchPowerMetricConfig provides config for the shelly.switch.power metric.
@@ -438,10 +572,13 @@ func (ms *ShellySwitchPowerMetricConfig) Unmarshal(parser *confmap.Conf) error {
 func (ms *ShellySwitchPowerMetricConfig) Validate() error {
 	for _, val := range ms.EnabledAttributes {
 		switch val {
-		case ShellySwitchPowerMetricAttributeKeyShellyComponent:
+		case ShellySwitchPowerMetricAttributeKeyShellyComponent, ShellySwitchPowerMetricAttributeKeyShellyDeviceAlias, ShellySwitchPowerMetricAttributeKeyShellyDeviceID:
 		default:
-			return fmt.Errorf("metric shelly.switch.power doesn't have an attribute %v, valid attributes: [shelly.component]", val)
+			return fmt.Errorf("metric shelly.switch.power doesn't have an attribute %v, valid attributes: [shelly.component, shelly.device.alias, shelly.device.id]", val)
 		}
+	}
+	if !slices.Contains(ms.EnabledAttributes, ShellySwitchPowerMetricAttributeKeyShellyDeviceID) {
+		return fmt.Errorf("shelly.device.id is a required attribute for shelly.switch.power metric and must be included")
 	}
 
 	switch ms.AggregationStrategy {
@@ -457,7 +594,9 @@ func (ms *ShellySwitchPowerMetricConfig) Validate() error {
 type ShellySwitchTemperatureMetricAttributeKey string
 
 const (
-	ShellySwitchTemperatureMetricAttributeKeyShellyComponent ShellySwitchTemperatureMetricAttributeKey = "shelly.component"
+	ShellySwitchTemperatureMetricAttributeKeyShellyComponent   ShellySwitchTemperatureMetricAttributeKey = "shelly.component"
+	ShellySwitchTemperatureMetricAttributeKeyShellyDeviceAlias ShellySwitchTemperatureMetricAttributeKey = "shelly.device.alias"
+	ShellySwitchTemperatureMetricAttributeKeyShellyDeviceID    ShellySwitchTemperatureMetricAttributeKey = "shelly.device.id"
 )
 
 // ShellySwitchTemperatureMetricConfig provides config for the shelly.switch.temperature metric.
@@ -486,10 +625,13 @@ func (ms *ShellySwitchTemperatureMetricConfig) Unmarshal(parser *confmap.Conf) e
 func (ms *ShellySwitchTemperatureMetricConfig) Validate() error {
 	for _, val := range ms.EnabledAttributes {
 		switch val {
-		case ShellySwitchTemperatureMetricAttributeKeyShellyComponent:
+		case ShellySwitchTemperatureMetricAttributeKeyShellyComponent, ShellySwitchTemperatureMetricAttributeKeyShellyDeviceAlias, ShellySwitchTemperatureMetricAttributeKeyShellyDeviceID:
 		default:
-			return fmt.Errorf("metric shelly.switch.temperature doesn't have an attribute %v, valid attributes: [shelly.component]", val)
+			return fmt.Errorf("metric shelly.switch.temperature doesn't have an attribute %v, valid attributes: [shelly.component, shelly.device.alias, shelly.device.id]", val)
 		}
+	}
+	if !slices.Contains(ms.EnabledAttributes, ShellySwitchTemperatureMetricAttributeKeyShellyDeviceID) {
+		return fmt.Errorf("shelly.device.id is a required attribute for shelly.switch.temperature metric and must be included")
 	}
 
 	switch ms.AggregationStrategy {
@@ -505,7 +647,9 @@ func (ms *ShellySwitchTemperatureMetricConfig) Validate() error {
 type ShellySwitchVoltageMetricAttributeKey string
 
 const (
-	ShellySwitchVoltageMetricAttributeKeyShellyComponent ShellySwitchVoltageMetricAttributeKey = "shelly.component"
+	ShellySwitchVoltageMetricAttributeKeyShellyComponent   ShellySwitchVoltageMetricAttributeKey = "shelly.component"
+	ShellySwitchVoltageMetricAttributeKeyShellyDeviceAlias ShellySwitchVoltageMetricAttributeKey = "shelly.device.alias"
+	ShellySwitchVoltageMetricAttributeKeyShellyDeviceID    ShellySwitchVoltageMetricAttributeKey = "shelly.device.id"
 )
 
 // ShellySwitchVoltageMetricConfig provides config for the shelly.switch.voltage metric.
@@ -534,10 +678,13 @@ func (ms *ShellySwitchVoltageMetricConfig) Unmarshal(parser *confmap.Conf) error
 func (ms *ShellySwitchVoltageMetricConfig) Validate() error {
 	for _, val := range ms.EnabledAttributes {
 		switch val {
-		case ShellySwitchVoltageMetricAttributeKeyShellyComponent:
+		case ShellySwitchVoltageMetricAttributeKeyShellyComponent, ShellySwitchVoltageMetricAttributeKeyShellyDeviceAlias, ShellySwitchVoltageMetricAttributeKeyShellyDeviceID:
 		default:
-			return fmt.Errorf("metric shelly.switch.voltage doesn't have an attribute %v, valid attributes: [shelly.component]", val)
+			return fmt.Errorf("metric shelly.switch.voltage doesn't have an attribute %v, valid attributes: [shelly.component, shelly.device.alias, shelly.device.id]", val)
 		}
+	}
+	if !slices.Contains(ms.EnabledAttributes, ShellySwitchVoltageMetricAttributeKeyShellyDeviceID) {
+		return fmt.Errorf("shelly.device.id is a required attribute for shelly.switch.voltage metric and must be included")
 	}
 
 	switch ms.AggregationStrategy {
@@ -549,10 +696,21 @@ func (ms *ShellySwitchVoltageMetricConfig) Validate() error {
 	return nil
 }
 
+// ShellyWifiRssiMetricAttributeKey specifies the key of an attribute for the shelly.wifi.rssi metric.
+type ShellyWifiRssiMetricAttributeKey string
+
+const (
+	ShellyWifiRssiMetricAttributeKeyShellyDeviceAlias ShellyWifiRssiMetricAttributeKey = "shelly.device.alias"
+	ShellyWifiRssiMetricAttributeKeyShellyDeviceID    ShellyWifiRssiMetricAttributeKey = "shelly.device.id"
+)
+
 // ShellyWifiRssiMetricConfig provides config for the shelly.wifi.rssi metric.
 type ShellyWifiRssiMetricConfig struct {
 	Enabled          bool `mapstructure:"enabled"`
 	enabledSetByUser bool
+
+	AggregationStrategy string                             `mapstructure:"aggregation_strategy"`
+	EnabledAttributes   []ShellyWifiRssiMetricAttributeKey `mapstructure:"attributes"`
 }
 
 func (ms *ShellyWifiRssiMetricConfig) Unmarshal(parser *confmap.Conf) error {
@@ -566,6 +724,27 @@ func (ms *ShellyWifiRssiMetricConfig) Unmarshal(parser *confmap.Conf) error {
 	}
 
 	ms.enabledSetByUser = parser.IsSet("enabled")
+	return nil
+}
+
+func (ms *ShellyWifiRssiMetricConfig) Validate() error {
+	for _, val := range ms.EnabledAttributes {
+		switch val {
+		case ShellyWifiRssiMetricAttributeKeyShellyDeviceAlias, ShellyWifiRssiMetricAttributeKeyShellyDeviceID:
+		default:
+			return fmt.Errorf("metric shelly.wifi.rssi doesn't have an attribute %v, valid attributes: [shelly.device.alias, shelly.device.id]", val)
+		}
+	}
+	if !slices.Contains(ms.EnabledAttributes, ShellyWifiRssiMetricAttributeKeyShellyDeviceID) {
+		return fmt.Errorf("shelly.device.id is a required attribute for shelly.wifi.rssi metric and must be included")
+	}
+
+	switch ms.AggregationStrategy {
+	case AggregationStrategySum, AggregationStrategyAvg, AggregationStrategyMin, AggregationStrategyMax:
+	default:
+		return fmt.Errorf("invalid aggregation strategy %q, valid strategies: [%s, %s, %s, %s]", ms.AggregationStrategy, AggregationStrategySum, AggregationStrategyAvg, AggregationStrategyMin, AggregationStrategyMax)
+	}
+
 	return nil
 }
 
@@ -592,64 +771,72 @@ func DefaultMetricsConfig() MetricsConfig {
 		ShellyConnected: ShellyConnectedMetricConfig{
 			Enabled:             true,
 			AggregationStrategy: AggregationStrategyAvg,
-			EnabledAttributes:   []ShellyConnectedMetricAttributeKey{ShellyConnectedMetricAttributeKeyShellyInterface},
+			EnabledAttributes:   []ShellyConnectedMetricAttributeKey{ShellyConnectedMetricAttributeKeyShellyDeviceAlias, ShellyConnectedMetricAttributeKeyShellyDeviceID, ShellyConnectedMetricAttributeKeyShellyInterface},
 		},
 		ShellyDeviceRAMFree: ShellyDeviceRAMFreeMetricConfig{
-			Enabled: true,
+			Enabled:             true,
+			AggregationStrategy: AggregationStrategyAvg,
+			EnabledAttributes:   []ShellyDeviceRAMFreeMetricAttributeKey{ShellyDeviceRAMFreeMetricAttributeKeyShellyDeviceAlias, ShellyDeviceRAMFreeMetricAttributeKeyShellyDeviceID},
 		},
 		ShellyDeviceUp: ShellyDeviceUpMetricConfig{
-			Enabled: true,
+			Enabled:             true,
+			AggregationStrategy: AggregationStrategyAvg,
+			EnabledAttributes:   []ShellyDeviceUpMetricAttributeKey{ShellyDeviceUpMetricAttributeKeyShellyDeviceAlias, ShellyDeviceUpMetricAttributeKeyShellyDeviceID},
 		},
 		ShellyDeviceUptime: ShellyDeviceUptimeMetricConfig{
-			Enabled: true,
+			Enabled:             true,
+			AggregationStrategy: AggregationStrategyAvg,
+			EnabledAttributes:   []ShellyDeviceUptimeMetricAttributeKey{ShellyDeviceUptimeMetricAttributeKeyShellyDeviceAlias, ShellyDeviceUptimeMetricAttributeKeyShellyDeviceID},
 		},
 		ShellyInputState: ShellyInputStateMetricConfig{
 			Enabled:             true,
 			AggregationStrategy: AggregationStrategyAvg,
-			EnabledAttributes:   []ShellyInputStateMetricAttributeKey{ShellyInputStateMetricAttributeKeyShellyComponent},
+			EnabledAttributes:   []ShellyInputStateMetricAttributeKey{ShellyInputStateMetricAttributeKeyShellyComponent, ShellyInputStateMetricAttributeKeyShellyDeviceAlias, ShellyInputStateMetricAttributeKeyShellyDeviceID},
 		},
 		ShellySwitchCurrent: ShellySwitchCurrentMetricConfig{
 			Enabled:             true,
 			AggregationStrategy: AggregationStrategyAvg,
-			EnabledAttributes:   []ShellySwitchCurrentMetricAttributeKey{ShellySwitchCurrentMetricAttributeKeyShellyComponent},
+			EnabledAttributes:   []ShellySwitchCurrentMetricAttributeKey{ShellySwitchCurrentMetricAttributeKeyShellyComponent, ShellySwitchCurrentMetricAttributeKeyShellyDeviceAlias, ShellySwitchCurrentMetricAttributeKeyShellyDeviceID},
 		},
 		ShellySwitchEnergyReturnedTotal: ShellySwitchEnergyReturnedTotalMetricConfig{
 			Enabled:             true,
 			AggregationStrategy: AggregationStrategySum,
-			EnabledAttributes:   []ShellySwitchEnergyReturnedTotalMetricAttributeKey{ShellySwitchEnergyReturnedTotalMetricAttributeKeyShellyComponent},
+			EnabledAttributes:   []ShellySwitchEnergyReturnedTotalMetricAttributeKey{ShellySwitchEnergyReturnedTotalMetricAttributeKeyShellyComponent, ShellySwitchEnergyReturnedTotalMetricAttributeKeyShellyDeviceAlias, ShellySwitchEnergyReturnedTotalMetricAttributeKeyShellyDeviceID},
 		},
 		ShellySwitchEnergyTotal: ShellySwitchEnergyTotalMetricConfig{
 			Enabled:             true,
 			AggregationStrategy: AggregationStrategySum,
-			EnabledAttributes:   []ShellySwitchEnergyTotalMetricAttributeKey{ShellySwitchEnergyTotalMetricAttributeKeyShellyComponent},
+			EnabledAttributes:   []ShellySwitchEnergyTotalMetricAttributeKey{ShellySwitchEnergyTotalMetricAttributeKeyShellyComponent, ShellySwitchEnergyTotalMetricAttributeKeyShellyDeviceAlias, ShellySwitchEnergyTotalMetricAttributeKeyShellyDeviceID},
 		},
 		ShellySwitchFrequency: ShellySwitchFrequencyMetricConfig{
 			Enabled:             true,
 			AggregationStrategy: AggregationStrategyAvg,
-			EnabledAttributes:   []ShellySwitchFrequencyMetricAttributeKey{ShellySwitchFrequencyMetricAttributeKeyShellyComponent},
+			EnabledAttributes:   []ShellySwitchFrequencyMetricAttributeKey{ShellySwitchFrequencyMetricAttributeKeyShellyComponent, ShellySwitchFrequencyMetricAttributeKeyShellyDeviceAlias, ShellySwitchFrequencyMetricAttributeKeyShellyDeviceID},
 		},
 		ShellySwitchOutput: ShellySwitchOutputMetricConfig{
 			Enabled:             true,
 			AggregationStrategy: AggregationStrategyAvg,
-			EnabledAttributes:   []ShellySwitchOutputMetricAttributeKey{ShellySwitchOutputMetricAttributeKeyShellyComponent},
+			EnabledAttributes:   []ShellySwitchOutputMetricAttributeKey{ShellySwitchOutputMetricAttributeKeyShellyComponent, ShellySwitchOutputMetricAttributeKeyShellyDeviceAlias, ShellySwitchOutputMetricAttributeKeyShellyDeviceID},
 		},
 		ShellySwitchPower: ShellySwitchPowerMetricConfig{
 			Enabled:             true,
 			AggregationStrategy: AggregationStrategyAvg,
-			EnabledAttributes:   []ShellySwitchPowerMetricAttributeKey{ShellySwitchPowerMetricAttributeKeyShellyComponent},
+			EnabledAttributes:   []ShellySwitchPowerMetricAttributeKey{ShellySwitchPowerMetricAttributeKeyShellyComponent, ShellySwitchPowerMetricAttributeKeyShellyDeviceAlias, ShellySwitchPowerMetricAttributeKeyShellyDeviceID},
 		},
 		ShellySwitchTemperature: ShellySwitchTemperatureMetricConfig{
 			Enabled:             true,
 			AggregationStrategy: AggregationStrategyAvg,
-			EnabledAttributes:   []ShellySwitchTemperatureMetricAttributeKey{ShellySwitchTemperatureMetricAttributeKeyShellyComponent},
+			EnabledAttributes:   []ShellySwitchTemperatureMetricAttributeKey{ShellySwitchTemperatureMetricAttributeKeyShellyComponent, ShellySwitchTemperatureMetricAttributeKeyShellyDeviceAlias, ShellySwitchTemperatureMetricAttributeKeyShellyDeviceID},
 		},
 		ShellySwitchVoltage: ShellySwitchVoltageMetricConfig{
 			Enabled:             true,
 			AggregationStrategy: AggregationStrategyAvg,
-			EnabledAttributes:   []ShellySwitchVoltageMetricAttributeKey{ShellySwitchVoltageMetricAttributeKeyShellyComponent},
+			EnabledAttributes:   []ShellySwitchVoltageMetricAttributeKey{ShellySwitchVoltageMetricAttributeKeyShellyComponent, ShellySwitchVoltageMetricAttributeKeyShellyDeviceAlias, ShellySwitchVoltageMetricAttributeKeyShellyDeviceID},
 		},
 		ShellyWifiRssi: ShellyWifiRssiMetricConfig{
-			Enabled: true,
+			Enabled:             true,
+			AggregationStrategy: AggregationStrategyAvg,
+			EnabledAttributes:   []ShellyWifiRssiMetricAttributeKey{ShellyWifiRssiMetricAttributeKeyShellyDeviceAlias, ShellyWifiRssiMetricAttributeKeyShellyDeviceID},
 		},
 	}
 }
@@ -682,22 +869,14 @@ func (rac *ResourceAttributeConfig) Unmarshal(parser *confmap.Conf) error {
 
 // ResourceAttributesConfig provides config for shelly resource attributes.
 type ResourceAttributesConfig struct {
-	ShellyDeviceAlias ResourceAttributeConfig `mapstructure:"shelly.device.alias"`
 	ShellyDeviceGen   ResourceAttributeConfig `mapstructure:"shelly.device.gen"`
-	ShellyDeviceID    ResourceAttributeConfig `mapstructure:"shelly.device.id"`
 	ShellyDeviceMac   ResourceAttributeConfig `mapstructure:"shelly.device.mac"`
 	ShellyDeviceModel ResourceAttributeConfig `mapstructure:"shelly.device.model"`
 }
 
 func DefaultResourceAttributesConfig() ResourceAttributesConfig {
 	return ResourceAttributesConfig{
-		ShellyDeviceAlias: ResourceAttributeConfig{
-			Enabled: true,
-		},
 		ShellyDeviceGen: ResourceAttributeConfig{
-			Enabled: true,
-		},
-		ShellyDeviceID: ResourceAttributeConfig{
 			Enabled: true,
 		},
 		ShellyDeviceMac: ResourceAttributeConfig{

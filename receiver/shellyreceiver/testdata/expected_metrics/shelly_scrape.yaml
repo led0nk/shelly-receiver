@@ -4,9 +4,6 @@ resourceMetrics:
         - key: shelly.device.gen
           value:
             intValue: "3"
-        - key: shelly.device.id
-          value:
-            stringValue: shelly1pmg3-28372f3966a4
         - key: shelly.device.mac
           value:
             stringValue: 28372F3966A4
@@ -20,6 +17,12 @@ resourceMetrics:
               dataPoints:
                 - asInt: "1"
                   attributes:
+                    - key: shelly.device.alias
+                      value:
+                        stringValue: ""
+                    - key: shelly.device.id
+                      value:
+                        stringValue: shelly1pmg3-28372f3966a4
                     - key: shelly.interface
                       value:
                         stringValue: cloud
@@ -27,6 +30,12 @@ resourceMetrics:
                   timeUnixNano: "2000000"
                 - asInt: "0"
                   attributes:
+                    - key: shelly.device.alias
+                      value:
+                        stringValue: ""
+                    - key: shelly.device.id
+                      value:
+                        stringValue: shelly1pmg3-28372f3966a4
                     - key: shelly.interface
                       value:
                         stringValue: mqtt
@@ -34,6 +43,12 @@ resourceMetrics:
                   timeUnixNano: "2000000"
                 - asInt: "0"
                   attributes:
+                    - key: shelly.device.alias
+                      value:
+                        stringValue: ""
+                    - key: shelly.device.id
+                      value:
+                        stringValue: shelly1pmg3-28372f3966a4
                     - key: shelly.interface
                       value:
                         stringValue: ws
@@ -45,6 +60,13 @@ resourceMetrics:
             gauge:
               dataPoints:
                 - asInt: "134276"
+                  attributes:
+                    - key: shelly.device.alias
+                      value:
+                        stringValue: ""
+                    - key: shelly.device.id
+                      value:
+                        stringValue: shelly1pmg3-28372f3966a4
                   startTimeUnixNano: "1000000"
                   timeUnixNano: "2000000"
             name: shelly.device.ram_free
@@ -53,6 +75,13 @@ resourceMetrics:
             gauge:
               dataPoints:
                 - asInt: "1"
+                  attributes:
+                    - key: shelly.device.alias
+                      value:
+                        stringValue: ""
+                    - key: shelly.device.id
+                      value:
+                        stringValue: shelly1pmg3-28372f3966a4
                   startTimeUnixNano: "1000000"
                   timeUnixNano: "2000000"
             name: shelly.device.up
@@ -61,6 +90,13 @@ resourceMetrics:
             gauge:
               dataPoints:
                 - asInt: "410085"
+                  attributes:
+                    - key: shelly.device.alias
+                      value:
+                        stringValue: ""
+                    - key: shelly.device.id
+                      value:
+                        stringValue: shelly1pmg3-28372f3966a4
                   startTimeUnixNano: "1000000"
                   timeUnixNano: "2000000"
             name: shelly.device.uptime
@@ -72,7 +108,13 @@ resourceMetrics:
                   attributes:
                     - key: shelly.component
                       value:
+                        stringValue: ""
+                    - key: shelly.device.alias
+                      value:
                         stringValue: input:0
+                    - key: shelly.device.id
+                      value:
+                        stringValue: shelly1pmg3-28372f3966a4
                   startTimeUnixNano: "1000000"
                   timeUnixNano: "2000000"
             name: shelly.input.state
@@ -84,7 +126,13 @@ resourceMetrics:
                   attributes:
                     - key: shelly.component
                       value:
+                        stringValue: ""
+                    - key: shelly.device.alias
+                      value:
                         stringValue: switch:0
+                    - key: shelly.device.id
+                      value:
+                        stringValue: shelly1pmg3-28372f3966a4
                   startTimeUnixNano: "1000000"
                   timeUnixNano: "2000000"
             name: shelly.switch.current
@@ -98,7 +146,13 @@ resourceMetrics:
                   attributes:
                     - key: shelly.component
                       value:
+                        stringValue: ""
+                    - key: shelly.device.alias
+                      value:
                         stringValue: switch:0
+                    - key: shelly.device.id
+                      value:
+                        stringValue: shelly1pmg3-28372f3966a4
                   startTimeUnixNano: "1000000"
                   timeUnixNano: "2000000"
               isMonotonic: true
@@ -112,7 +166,13 @@ resourceMetrics:
                   attributes:
                     - key: shelly.component
                       value:
+                        stringValue: ""
+                    - key: shelly.device.alias
+                      value:
                         stringValue: switch:0
+                    - key: shelly.device.id
+                      value:
+                        stringValue: shelly1pmg3-28372f3966a4
                   startTimeUnixNano: "1000000"
                   timeUnixNano: "2000000"
               isMonotonic: true
@@ -124,7 +184,13 @@ resourceMetrics:
                   attributes:
                     - key: shelly.component
                       value:
+                        stringValue: ""
+                    - key: shelly.device.alias
+                      value:
                         stringValue: switch:0
+                    - key: shelly.device.id
+                      value:
+                        stringValue: shelly1pmg3-28372f3966a4
                   startTimeUnixNano: "1000000"
                   timeUnixNano: "2000000"
             name: shelly.switch.frequency
@@ -136,7 +202,13 @@ resourceMetrics:
                   attributes:
                     - key: shelly.component
                       value:
+                        stringValue: ""
+                    - key: shelly.device.alias
+                      value:
                         stringValue: switch:0
+                    - key: shelly.device.id
+                      value:
+                        stringValue: shelly1pmg3-28372f3966a4
                   startTimeUnixNano: "1000000"
                   timeUnixNano: "2000000"
             name: shelly.switch.output
@@ -148,7 +220,13 @@ resourceMetrics:
                   attributes:
                     - key: shelly.component
                       value:
+                        stringValue: ""
+                    - key: shelly.device.alias
+                      value:
                         stringValue: switch:0
+                    - key: shelly.device.id
+                      value:
+                        stringValue: shelly1pmg3-28372f3966a4
                   startTimeUnixNano: "1000000"
                   timeUnixNano: "2000000"
             name: shelly.switch.power
@@ -160,7 +238,13 @@ resourceMetrics:
                   attributes:
                     - key: shelly.component
                       value:
+                        stringValue: ""
+                    - key: shelly.device.alias
+                      value:
                         stringValue: switch:0
+                    - key: shelly.device.id
+                      value:
+                        stringValue: shelly1pmg3-28372f3966a4
                   startTimeUnixNano: "1000000"
                   timeUnixNano: "2000000"
             name: shelly.switch.temperature
@@ -172,7 +256,13 @@ resourceMetrics:
                   attributes:
                     - key: shelly.component
                       value:
+                        stringValue: ""
+                    - key: shelly.device.alias
+                      value:
                         stringValue: switch:0
+                    - key: shelly.device.id
+                      value:
+                        stringValue: shelly1pmg3-28372f3966a4
                   startTimeUnixNano: "1000000"
                   timeUnixNano: "2000000"
             name: shelly.switch.voltage
@@ -181,6 +271,13 @@ resourceMetrics:
             gauge:
               dataPoints:
                 - asInt: "-37"
+                  attributes:
+                    - key: shelly.device.alias
+                      value:
+                        stringValue: ""
+                    - key: shelly.device.id
+                      value:
+                        stringValue: shelly1pmg3-28372f3966a4
                   startTimeUnixNano: "1000000"
                   timeUnixNano: "2000000"
             name: shelly.wifi.rssi

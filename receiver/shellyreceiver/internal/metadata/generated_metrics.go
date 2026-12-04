@@ -32,55 +32,59 @@ func dataPointKey(dp pmetric.NumberDataPoint) uint64 {
 var MetricsInfo = metricsInfo{
 	ShellyConnected: metricInfo{
 		Name:       "shelly.connected",
-		Attributes: []string{"shelly.interface"},
+		Attributes: []string{"shelly.device.alias", "shelly.device.id", "shelly.interface"},
 	},
 	ShellyDeviceRAMFree: metricInfo{
-		Name: "shelly.device.ram_free",
+		Name:       "shelly.device.ram_free",
+		Attributes: []string{"shelly.device.alias", "shelly.device.id"},
 	},
 	ShellyDeviceUp: metricInfo{
-		Name: "shelly.device.up",
+		Name:       "shelly.device.up",
+		Attributes: []string{"shelly.device.alias", "shelly.device.id"},
 	},
 	ShellyDeviceUptime: metricInfo{
-		Name: "shelly.device.uptime",
+		Name:       "shelly.device.uptime",
+		Attributes: []string{"shelly.device.alias", "shelly.device.id"},
 	},
 	ShellyInputState: metricInfo{
 		Name:       "shelly.input.state",
-		Attributes: []string{"shelly.component"},
+		Attributes: []string{"shelly.component", "shelly.device.alias", "shelly.device.id"},
 	},
 	ShellySwitchCurrent: metricInfo{
 		Name:       "shelly.switch.current",
-		Attributes: []string{"shelly.component"},
+		Attributes: []string{"shelly.component", "shelly.device.alias", "shelly.device.id"},
 	},
 	ShellySwitchEnergyReturnedTotal: metricInfo{
 		Name:       "shelly.switch.energy_returned_total",
-		Attributes: []string{"shelly.component"},
+		Attributes: []string{"shelly.component", "shelly.device.alias", "shelly.device.id"},
 	},
 	ShellySwitchEnergyTotal: metricInfo{
 		Name:       "shelly.switch.energy_total",
-		Attributes: []string{"shelly.component"},
+		Attributes: []string{"shelly.component", "shelly.device.alias", "shelly.device.id"},
 	},
 	ShellySwitchFrequency: metricInfo{
 		Name:       "shelly.switch.frequency",
-		Attributes: []string{"shelly.component"},
+		Attributes: []string{"shelly.component", "shelly.device.alias", "shelly.device.id"},
 	},
 	ShellySwitchOutput: metricInfo{
 		Name:       "shelly.switch.output",
-		Attributes: []string{"shelly.component"},
+		Attributes: []string{"shelly.component", "shelly.device.alias", "shelly.device.id"},
 	},
 	ShellySwitchPower: metricInfo{
 		Name:       "shelly.switch.power",
-		Attributes: []string{"shelly.component"},
+		Attributes: []string{"shelly.component", "shelly.device.alias", "shelly.device.id"},
 	},
 	ShellySwitchTemperature: metricInfo{
 		Name:       "shelly.switch.temperature",
-		Attributes: []string{"shelly.component"},
+		Attributes: []string{"shelly.component", "shelly.device.alias", "shelly.device.id"},
 	},
 	ShellySwitchVoltage: metricInfo{
 		Name:       "shelly.switch.voltage",
-		Attributes: []string{"shelly.component"},
+		Attributes: []string{"shelly.component", "shelly.device.alias", "shelly.device.id"},
 	},
 	ShellyWifiRssi: metricInfo{
-		Name: "shelly.wifi.rssi",
+		Name:       "shelly.wifi.rssi",
+		Attributes: []string{"shelly.device.alias", "shelly.device.id"},
 	},
 }
 
@@ -125,7 +129,7 @@ func (m *metricShellyConnected) init() {
 	m.dpIndex = make(map[uint64]int, m.capacity)
 }
 
-func (m *metricShellyConnected) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, shellyInterfaceAttributeValue string) {
+func (m *metricShellyConnected) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string, shellyInterfaceAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -133,6 +137,12 @@ func (m *metricShellyConnected) recordDataPoint(start pcommon.Timestamp, ts pcom
 	dp := pmetric.NewNumberDataPoint()
 	dp.SetStartTimestamp(start)
 	dp.SetTimestamp(ts)
+	if slices.Contains(m.config.EnabledAttributes, ShellyConnectedMetricAttributeKeyShellyDeviceAlias) {
+		dp.Attributes().PutStr("shelly.device.alias", shellyDeviceAliasAttributeValue)
+	}
+	if slices.Contains(m.config.EnabledAttributes, ShellyConnectedMetricAttributeKeyShellyDeviceID) {
+		dp.Attributes().PutStr("shelly.device.id", shellyDeviceIDAttributeValue)
+	}
 	if slices.Contains(m.config.EnabledAttributes, ShellyConnectedMetricAttributeKeyShellyInterface) {
 		dp.Attributes().PutStr("shelly.interface", shellyInterfaceAttributeValue)
 	}
@@ -198,9 +208,11 @@ func newMetricShellyConnected(cfg ShellyConnectedMetricConfig) metricShellyConne
 }
 
 type metricShellyDeviceRAMFree struct {
-	data     pmetric.Metric                  // data buffer for generated metric.
-	config   ShellyDeviceRAMFreeMetricConfig // metric config provided by user.
-	capacity int                             // max observed number of data points added to the metric.
+	data          pmetric.Metric                  // data buffer for generated metric.
+	config        ShellyDeviceRAMFreeMetricConfig // metric config provided by user.
+	capacity      int                             // max observed number of data points added to the metric.
+	aggDataPoints []int64                         // slice containing number of aggregated datapoints at each index
+	dpIndex       map[uint64]int                  // maps a data point's hash to its index, for O(1) dedup lookup.
 }
 
 // init fills shelly.device.ram_free metric with initial data.
@@ -209,16 +221,53 @@ func (m *metricShellyDeviceRAMFree) init() {
 	m.data.SetDescription("Free heap memory of the device.")
 	m.data.SetUnit("By")
 	m.data.SetEmptyGauge()
+	m.data.Gauge().DataPoints().EnsureCapacity(m.capacity)
+	m.aggDataPoints = m.aggDataPoints[:0]
+	m.dpIndex = make(map[uint64]int, m.capacity)
 }
 
-func (m *metricShellyDeviceRAMFree) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64) {
+func (m *metricShellyDeviceRAMFree) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
-	dp := m.data.Gauge().DataPoints().AppendEmpty()
+
+	dp := pmetric.NewNumberDataPoint()
 	dp.SetStartTimestamp(start)
 	dp.SetTimestamp(ts)
+	if slices.Contains(m.config.EnabledAttributes, ShellyDeviceRAMFreeMetricAttributeKeyShellyDeviceAlias) {
+		dp.Attributes().PutStr("shelly.device.alias", shellyDeviceAliasAttributeValue)
+	}
+	if slices.Contains(m.config.EnabledAttributes, ShellyDeviceRAMFreeMetricAttributeKeyShellyDeviceID) {
+		dp.Attributes().PutStr("shelly.device.id", shellyDeviceIDAttributeValue)
+	}
+
+	var s string
+	key := dataPointKey(dp)
+	dps := m.data.Gauge().DataPoints()
+	if i, ok := m.dpIndex[key]; ok {
+		dpi := dps.At(i)
+		switch s = m.config.AggregationStrategy; s {
+		case AggregationStrategySum, AggregationStrategyAvg:
+			dpi.SetIntValue(dpi.IntValue() + val)
+			m.aggDataPoints[i] += 1
+			return
+		case AggregationStrategyMin:
+			if dpi.IntValue() > val {
+				dpi.SetIntValue(val)
+			}
+			return
+		case AggregationStrategyMax:
+			if dpi.IntValue() < val {
+				dpi.SetIntValue(val)
+			}
+			return
+		}
+	}
+
 	dp.SetIntValue(val)
+	m.aggDataPoints = append(m.aggDataPoints, 1)
+	m.dpIndex[key] = dps.Len()
+	dp.MoveTo(dps.AppendEmpty())
 }
 
 // updateCapacity saves max length of data point slices that will be used for the slice capacity.
@@ -231,6 +280,11 @@ func (m *metricShellyDeviceRAMFree) updateCapacity() {
 // emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
 func (m *metricShellyDeviceRAMFree) emit(metrics pmetric.MetricSlice) {
 	if m.config.Enabled && m.data.Gauge().DataPoints().Len() > 0 {
+		if m.config.AggregationStrategy == AggregationStrategyAvg {
+			for i, aggCount := range m.aggDataPoints {
+				m.data.Gauge().DataPoints().At(i).SetIntValue(m.data.Gauge().DataPoints().At(i).IntValue() / aggCount)
+			}
+		}
 		m.updateCapacity()
 		m.data.MoveTo(metrics.AppendEmpty())
 		m.init()
@@ -248,9 +302,11 @@ func newMetricShellyDeviceRAMFree(cfg ShellyDeviceRAMFreeMetricConfig) metricShe
 }
 
 type metricShellyDeviceUp struct {
-	data     pmetric.Metric             // data buffer for generated metric.
-	config   ShellyDeviceUpMetricConfig // metric config provided by user.
-	capacity int                        // max observed number of data points added to the metric.
+	data          pmetric.Metric             // data buffer for generated metric.
+	config        ShellyDeviceUpMetricConfig // metric config provided by user.
+	capacity      int                        // max observed number of data points added to the metric.
+	aggDataPoints []int64                    // slice containing number of aggregated datapoints at each index
+	dpIndex       map[uint64]int             // maps a data point's hash to its index, for O(1) dedup lookup.
 }
 
 // init fills shelly.device.up metric with initial data.
@@ -259,16 +315,53 @@ func (m *metricShellyDeviceUp) init() {
 	m.data.SetDescription("1 if the last scrape of this device succeeded, otherwise 0.")
 	m.data.SetUnit("1")
 	m.data.SetEmptyGauge()
+	m.data.Gauge().DataPoints().EnsureCapacity(m.capacity)
+	m.aggDataPoints = m.aggDataPoints[:0]
+	m.dpIndex = make(map[uint64]int, m.capacity)
 }
 
-func (m *metricShellyDeviceUp) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64) {
+func (m *metricShellyDeviceUp) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
-	dp := m.data.Gauge().DataPoints().AppendEmpty()
+
+	dp := pmetric.NewNumberDataPoint()
 	dp.SetStartTimestamp(start)
 	dp.SetTimestamp(ts)
+	if slices.Contains(m.config.EnabledAttributes, ShellyDeviceUpMetricAttributeKeyShellyDeviceAlias) {
+		dp.Attributes().PutStr("shelly.device.alias", shellyDeviceAliasAttributeValue)
+	}
+	if slices.Contains(m.config.EnabledAttributes, ShellyDeviceUpMetricAttributeKeyShellyDeviceID) {
+		dp.Attributes().PutStr("shelly.device.id", shellyDeviceIDAttributeValue)
+	}
+
+	var s string
+	key := dataPointKey(dp)
+	dps := m.data.Gauge().DataPoints()
+	if i, ok := m.dpIndex[key]; ok {
+		dpi := dps.At(i)
+		switch s = m.config.AggregationStrategy; s {
+		case AggregationStrategySum, AggregationStrategyAvg:
+			dpi.SetIntValue(dpi.IntValue() + val)
+			m.aggDataPoints[i] += 1
+			return
+		case AggregationStrategyMin:
+			if dpi.IntValue() > val {
+				dpi.SetIntValue(val)
+			}
+			return
+		case AggregationStrategyMax:
+			if dpi.IntValue() < val {
+				dpi.SetIntValue(val)
+			}
+			return
+		}
+	}
+
 	dp.SetIntValue(val)
+	m.aggDataPoints = append(m.aggDataPoints, 1)
+	m.dpIndex[key] = dps.Len()
+	dp.MoveTo(dps.AppendEmpty())
 }
 
 // updateCapacity saves max length of data point slices that will be used for the slice capacity.
@@ -281,6 +374,11 @@ func (m *metricShellyDeviceUp) updateCapacity() {
 // emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
 func (m *metricShellyDeviceUp) emit(metrics pmetric.MetricSlice) {
 	if m.config.Enabled && m.data.Gauge().DataPoints().Len() > 0 {
+		if m.config.AggregationStrategy == AggregationStrategyAvg {
+			for i, aggCount := range m.aggDataPoints {
+				m.data.Gauge().DataPoints().At(i).SetIntValue(m.data.Gauge().DataPoints().At(i).IntValue() / aggCount)
+			}
+		}
 		m.updateCapacity()
 		m.data.MoveTo(metrics.AppendEmpty())
 		m.init()
@@ -298,9 +396,11 @@ func newMetricShellyDeviceUp(cfg ShellyDeviceUpMetricConfig) metricShellyDeviceU
 }
 
 type metricShellyDeviceUptime struct {
-	data     pmetric.Metric                 // data buffer for generated metric.
-	config   ShellyDeviceUptimeMetricConfig // metric config provided by user.
-	capacity int                            // max observed number of data points added to the metric.
+	data          pmetric.Metric                 // data buffer for generated metric.
+	config        ShellyDeviceUptimeMetricConfig // metric config provided by user.
+	capacity      int                            // max observed number of data points added to the metric.
+	aggDataPoints []int64                        // slice containing number of aggregated datapoints at each index
+	dpIndex       map[uint64]int                 // maps a data point's hash to its index, for O(1) dedup lookup.
 }
 
 // init fills shelly.device.uptime metric with initial data.
@@ -309,16 +409,53 @@ func (m *metricShellyDeviceUptime) init() {
 	m.data.SetDescription("Uptime of the device.")
 	m.data.SetUnit("s")
 	m.data.SetEmptyGauge()
+	m.data.Gauge().DataPoints().EnsureCapacity(m.capacity)
+	m.aggDataPoints = m.aggDataPoints[:0]
+	m.dpIndex = make(map[uint64]int, m.capacity)
 }
 
-func (m *metricShellyDeviceUptime) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64) {
+func (m *metricShellyDeviceUptime) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
-	dp := m.data.Gauge().DataPoints().AppendEmpty()
+
+	dp := pmetric.NewNumberDataPoint()
 	dp.SetStartTimestamp(start)
 	dp.SetTimestamp(ts)
+	if slices.Contains(m.config.EnabledAttributes, ShellyDeviceUptimeMetricAttributeKeyShellyDeviceAlias) {
+		dp.Attributes().PutStr("shelly.device.alias", shellyDeviceAliasAttributeValue)
+	}
+	if slices.Contains(m.config.EnabledAttributes, ShellyDeviceUptimeMetricAttributeKeyShellyDeviceID) {
+		dp.Attributes().PutStr("shelly.device.id", shellyDeviceIDAttributeValue)
+	}
+
+	var s string
+	key := dataPointKey(dp)
+	dps := m.data.Gauge().DataPoints()
+	if i, ok := m.dpIndex[key]; ok {
+		dpi := dps.At(i)
+		switch s = m.config.AggregationStrategy; s {
+		case AggregationStrategySum, AggregationStrategyAvg:
+			dpi.SetIntValue(dpi.IntValue() + val)
+			m.aggDataPoints[i] += 1
+			return
+		case AggregationStrategyMin:
+			if dpi.IntValue() > val {
+				dpi.SetIntValue(val)
+			}
+			return
+		case AggregationStrategyMax:
+			if dpi.IntValue() < val {
+				dpi.SetIntValue(val)
+			}
+			return
+		}
+	}
+
 	dp.SetIntValue(val)
+	m.aggDataPoints = append(m.aggDataPoints, 1)
+	m.dpIndex[key] = dps.Len()
+	dp.MoveTo(dps.AppendEmpty())
 }
 
 // updateCapacity saves max length of data point slices that will be used for the slice capacity.
@@ -331,6 +468,11 @@ func (m *metricShellyDeviceUptime) updateCapacity() {
 // emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
 func (m *metricShellyDeviceUptime) emit(metrics pmetric.MetricSlice) {
 	if m.config.Enabled && m.data.Gauge().DataPoints().Len() > 0 {
+		if m.config.AggregationStrategy == AggregationStrategyAvg {
+			for i, aggCount := range m.aggDataPoints {
+				m.data.Gauge().DataPoints().At(i).SetIntValue(m.data.Gauge().DataPoints().At(i).IntValue() / aggCount)
+			}
+		}
 		m.updateCapacity()
 		m.data.MoveTo(metrics.AppendEmpty())
 		m.init()
@@ -366,7 +508,7 @@ func (m *metricShellyInputState) init() {
 	m.dpIndex = make(map[uint64]int, m.capacity)
 }
 
-func (m *metricShellyInputState) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, shellyComponentAttributeValue string) {
+func (m *metricShellyInputState) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, shellyComponentAttributeValue string, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -376,6 +518,12 @@ func (m *metricShellyInputState) recordDataPoint(start pcommon.Timestamp, ts pco
 	dp.SetTimestamp(ts)
 	if slices.Contains(m.config.EnabledAttributes, ShellyInputStateMetricAttributeKeyShellyComponent) {
 		dp.Attributes().PutStr("shelly.component", shellyComponentAttributeValue)
+	}
+	if slices.Contains(m.config.EnabledAttributes, ShellyInputStateMetricAttributeKeyShellyDeviceAlias) {
+		dp.Attributes().PutStr("shelly.device.alias", shellyDeviceAliasAttributeValue)
+	}
+	if slices.Contains(m.config.EnabledAttributes, ShellyInputStateMetricAttributeKeyShellyDeviceID) {
+		dp.Attributes().PutStr("shelly.device.id", shellyDeviceIDAttributeValue)
 	}
 
 	var s string
@@ -457,7 +605,7 @@ func (m *metricShellySwitchCurrent) init() {
 	m.dpIndex = make(map[uint64]int, m.capacity)
 }
 
-func (m *metricShellySwitchCurrent) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string) {
+func (m *metricShellySwitchCurrent) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -467,6 +615,12 @@ func (m *metricShellySwitchCurrent) recordDataPoint(start pcommon.Timestamp, ts 
 	dp.SetTimestamp(ts)
 	if slices.Contains(m.config.EnabledAttributes, ShellySwitchCurrentMetricAttributeKeyShellyComponent) {
 		dp.Attributes().PutStr("shelly.component", shellyComponentAttributeValue)
+	}
+	if slices.Contains(m.config.EnabledAttributes, ShellySwitchCurrentMetricAttributeKeyShellyDeviceAlias) {
+		dp.Attributes().PutStr("shelly.device.alias", shellyDeviceAliasAttributeValue)
+	}
+	if slices.Contains(m.config.EnabledAttributes, ShellySwitchCurrentMetricAttributeKeyShellyDeviceID) {
+		dp.Attributes().PutStr("shelly.device.id", shellyDeviceIDAttributeValue)
 	}
 
 	var s string
@@ -550,7 +704,7 @@ func (m *metricShellySwitchEnergyReturnedTotal) init() {
 	m.dpIndex = make(map[uint64]int, m.capacity)
 }
 
-func (m *metricShellySwitchEnergyReturnedTotal) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string) {
+func (m *metricShellySwitchEnergyReturnedTotal) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -560,6 +714,12 @@ func (m *metricShellySwitchEnergyReturnedTotal) recordDataPoint(start pcommon.Ti
 	dp.SetTimestamp(ts)
 	if slices.Contains(m.config.EnabledAttributes, ShellySwitchEnergyReturnedTotalMetricAttributeKeyShellyComponent) {
 		dp.Attributes().PutStr("shelly.component", shellyComponentAttributeValue)
+	}
+	if slices.Contains(m.config.EnabledAttributes, ShellySwitchEnergyReturnedTotalMetricAttributeKeyShellyDeviceAlias) {
+		dp.Attributes().PutStr("shelly.device.alias", shellyDeviceAliasAttributeValue)
+	}
+	if slices.Contains(m.config.EnabledAttributes, ShellySwitchEnergyReturnedTotalMetricAttributeKeyShellyDeviceID) {
+		dp.Attributes().PutStr("shelly.device.id", shellyDeviceIDAttributeValue)
 	}
 
 	var s string
@@ -643,7 +803,7 @@ func (m *metricShellySwitchEnergyTotal) init() {
 	m.dpIndex = make(map[uint64]int, m.capacity)
 }
 
-func (m *metricShellySwitchEnergyTotal) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string) {
+func (m *metricShellySwitchEnergyTotal) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -653,6 +813,12 @@ func (m *metricShellySwitchEnergyTotal) recordDataPoint(start pcommon.Timestamp,
 	dp.SetTimestamp(ts)
 	if slices.Contains(m.config.EnabledAttributes, ShellySwitchEnergyTotalMetricAttributeKeyShellyComponent) {
 		dp.Attributes().PutStr("shelly.component", shellyComponentAttributeValue)
+	}
+	if slices.Contains(m.config.EnabledAttributes, ShellySwitchEnergyTotalMetricAttributeKeyShellyDeviceAlias) {
+		dp.Attributes().PutStr("shelly.device.alias", shellyDeviceAliasAttributeValue)
+	}
+	if slices.Contains(m.config.EnabledAttributes, ShellySwitchEnergyTotalMetricAttributeKeyShellyDeviceID) {
+		dp.Attributes().PutStr("shelly.device.id", shellyDeviceIDAttributeValue)
 	}
 
 	var s string
@@ -734,7 +900,7 @@ func (m *metricShellySwitchFrequency) init() {
 	m.dpIndex = make(map[uint64]int, m.capacity)
 }
 
-func (m *metricShellySwitchFrequency) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string) {
+func (m *metricShellySwitchFrequency) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -744,6 +910,12 @@ func (m *metricShellySwitchFrequency) recordDataPoint(start pcommon.Timestamp, t
 	dp.SetTimestamp(ts)
 	if slices.Contains(m.config.EnabledAttributes, ShellySwitchFrequencyMetricAttributeKeyShellyComponent) {
 		dp.Attributes().PutStr("shelly.component", shellyComponentAttributeValue)
+	}
+	if slices.Contains(m.config.EnabledAttributes, ShellySwitchFrequencyMetricAttributeKeyShellyDeviceAlias) {
+		dp.Attributes().PutStr("shelly.device.alias", shellyDeviceAliasAttributeValue)
+	}
+	if slices.Contains(m.config.EnabledAttributes, ShellySwitchFrequencyMetricAttributeKeyShellyDeviceID) {
+		dp.Attributes().PutStr("shelly.device.id", shellyDeviceIDAttributeValue)
 	}
 
 	var s string
@@ -825,7 +997,7 @@ func (m *metricShellySwitchOutput) init() {
 	m.dpIndex = make(map[uint64]int, m.capacity)
 }
 
-func (m *metricShellySwitchOutput) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, shellyComponentAttributeValue string) {
+func (m *metricShellySwitchOutput) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, shellyComponentAttributeValue string, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -835,6 +1007,12 @@ func (m *metricShellySwitchOutput) recordDataPoint(start pcommon.Timestamp, ts p
 	dp.SetTimestamp(ts)
 	if slices.Contains(m.config.EnabledAttributes, ShellySwitchOutputMetricAttributeKeyShellyComponent) {
 		dp.Attributes().PutStr("shelly.component", shellyComponentAttributeValue)
+	}
+	if slices.Contains(m.config.EnabledAttributes, ShellySwitchOutputMetricAttributeKeyShellyDeviceAlias) {
+		dp.Attributes().PutStr("shelly.device.alias", shellyDeviceAliasAttributeValue)
+	}
+	if slices.Contains(m.config.EnabledAttributes, ShellySwitchOutputMetricAttributeKeyShellyDeviceID) {
+		dp.Attributes().PutStr("shelly.device.id", shellyDeviceIDAttributeValue)
 	}
 
 	var s string
@@ -916,7 +1094,7 @@ func (m *metricShellySwitchPower) init() {
 	m.dpIndex = make(map[uint64]int, m.capacity)
 }
 
-func (m *metricShellySwitchPower) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string) {
+func (m *metricShellySwitchPower) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -926,6 +1104,12 @@ func (m *metricShellySwitchPower) recordDataPoint(start pcommon.Timestamp, ts pc
 	dp.SetTimestamp(ts)
 	if slices.Contains(m.config.EnabledAttributes, ShellySwitchPowerMetricAttributeKeyShellyComponent) {
 		dp.Attributes().PutStr("shelly.component", shellyComponentAttributeValue)
+	}
+	if slices.Contains(m.config.EnabledAttributes, ShellySwitchPowerMetricAttributeKeyShellyDeviceAlias) {
+		dp.Attributes().PutStr("shelly.device.alias", shellyDeviceAliasAttributeValue)
+	}
+	if slices.Contains(m.config.EnabledAttributes, ShellySwitchPowerMetricAttributeKeyShellyDeviceID) {
+		dp.Attributes().PutStr("shelly.device.id", shellyDeviceIDAttributeValue)
 	}
 
 	var s string
@@ -1007,7 +1191,7 @@ func (m *metricShellySwitchTemperature) init() {
 	m.dpIndex = make(map[uint64]int, m.capacity)
 }
 
-func (m *metricShellySwitchTemperature) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string) {
+func (m *metricShellySwitchTemperature) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -1017,6 +1201,12 @@ func (m *metricShellySwitchTemperature) recordDataPoint(start pcommon.Timestamp,
 	dp.SetTimestamp(ts)
 	if slices.Contains(m.config.EnabledAttributes, ShellySwitchTemperatureMetricAttributeKeyShellyComponent) {
 		dp.Attributes().PutStr("shelly.component", shellyComponentAttributeValue)
+	}
+	if slices.Contains(m.config.EnabledAttributes, ShellySwitchTemperatureMetricAttributeKeyShellyDeviceAlias) {
+		dp.Attributes().PutStr("shelly.device.alias", shellyDeviceAliasAttributeValue)
+	}
+	if slices.Contains(m.config.EnabledAttributes, ShellySwitchTemperatureMetricAttributeKeyShellyDeviceID) {
+		dp.Attributes().PutStr("shelly.device.id", shellyDeviceIDAttributeValue)
 	}
 
 	var s string
@@ -1098,7 +1288,7 @@ func (m *metricShellySwitchVoltage) init() {
 	m.dpIndex = make(map[uint64]int, m.capacity)
 }
 
-func (m *metricShellySwitchVoltage) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string) {
+func (m *metricShellySwitchVoltage) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
@@ -1108,6 +1298,12 @@ func (m *metricShellySwitchVoltage) recordDataPoint(start pcommon.Timestamp, ts 
 	dp.SetTimestamp(ts)
 	if slices.Contains(m.config.EnabledAttributes, ShellySwitchVoltageMetricAttributeKeyShellyComponent) {
 		dp.Attributes().PutStr("shelly.component", shellyComponentAttributeValue)
+	}
+	if slices.Contains(m.config.EnabledAttributes, ShellySwitchVoltageMetricAttributeKeyShellyDeviceAlias) {
+		dp.Attributes().PutStr("shelly.device.alias", shellyDeviceAliasAttributeValue)
+	}
+	if slices.Contains(m.config.EnabledAttributes, ShellySwitchVoltageMetricAttributeKeyShellyDeviceID) {
+		dp.Attributes().PutStr("shelly.device.id", shellyDeviceIDAttributeValue)
 	}
 
 	var s string
@@ -1171,9 +1367,11 @@ func newMetricShellySwitchVoltage(cfg ShellySwitchVoltageMetricConfig) metricShe
 }
 
 type metricShellyWifiRssi struct {
-	data     pmetric.Metric             // data buffer for generated metric.
-	config   ShellyWifiRssiMetricConfig // metric config provided by user.
-	capacity int                        // max observed number of data points added to the metric.
+	data          pmetric.Metric             // data buffer for generated metric.
+	config        ShellyWifiRssiMetricConfig // metric config provided by user.
+	capacity      int                        // max observed number of data points added to the metric.
+	aggDataPoints []int64                    // slice containing number of aggregated datapoints at each index
+	dpIndex       map[uint64]int             // maps a data point's hash to its index, for O(1) dedup lookup.
 }
 
 // init fills shelly.wifi.rssi metric with initial data.
@@ -1182,16 +1380,53 @@ func (m *metricShellyWifiRssi) init() {
 	m.data.SetDescription("WiFi signal strength of the device.")
 	m.data.SetUnit("dB")
 	m.data.SetEmptyGauge()
+	m.data.Gauge().DataPoints().EnsureCapacity(m.capacity)
+	m.aggDataPoints = m.aggDataPoints[:0]
+	m.dpIndex = make(map[uint64]int, m.capacity)
 }
 
-func (m *metricShellyWifiRssi) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64) {
+func (m *metricShellyWifiRssi) recordDataPoint(start pcommon.Timestamp, ts pcommon.Timestamp, val int64, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
 	if !m.config.Enabled {
 		return
 	}
-	dp := m.data.Gauge().DataPoints().AppendEmpty()
+
+	dp := pmetric.NewNumberDataPoint()
 	dp.SetStartTimestamp(start)
 	dp.SetTimestamp(ts)
+	if slices.Contains(m.config.EnabledAttributes, ShellyWifiRssiMetricAttributeKeyShellyDeviceAlias) {
+		dp.Attributes().PutStr("shelly.device.alias", shellyDeviceAliasAttributeValue)
+	}
+	if slices.Contains(m.config.EnabledAttributes, ShellyWifiRssiMetricAttributeKeyShellyDeviceID) {
+		dp.Attributes().PutStr("shelly.device.id", shellyDeviceIDAttributeValue)
+	}
+
+	var s string
+	key := dataPointKey(dp)
+	dps := m.data.Gauge().DataPoints()
+	if i, ok := m.dpIndex[key]; ok {
+		dpi := dps.At(i)
+		switch s = m.config.AggregationStrategy; s {
+		case AggregationStrategySum, AggregationStrategyAvg:
+			dpi.SetIntValue(dpi.IntValue() + val)
+			m.aggDataPoints[i] += 1
+			return
+		case AggregationStrategyMin:
+			if dpi.IntValue() > val {
+				dpi.SetIntValue(val)
+			}
+			return
+		case AggregationStrategyMax:
+			if dpi.IntValue() < val {
+				dpi.SetIntValue(val)
+			}
+			return
+		}
+	}
+
 	dp.SetIntValue(val)
+	m.aggDataPoints = append(m.aggDataPoints, 1)
+	m.dpIndex[key] = dps.Len()
+	dp.MoveTo(dps.AppendEmpty())
 }
 
 // updateCapacity saves max length of data point slices that will be used for the slice capacity.
@@ -1204,6 +1439,11 @@ func (m *metricShellyWifiRssi) updateCapacity() {
 // emit appends recorded metric data to a metrics slice and prepares it for recording another set of data points.
 func (m *metricShellyWifiRssi) emit(metrics pmetric.MetricSlice) {
 	if m.config.Enabled && m.data.Gauge().DataPoints().Len() > 0 {
+		if m.config.AggregationStrategy == AggregationStrategyAvg {
+			for i, aggCount := range m.aggDataPoints {
+				m.data.Gauge().DataPoints().At(i).SetIntValue(m.data.Gauge().DataPoints().At(i).IntValue() / aggCount)
+			}
+		}
 		m.updateCapacity()
 		m.data.MoveTo(metrics.AppendEmpty())
 		m.init()
@@ -1286,23 +1526,11 @@ func NewMetricsBuilder(mbc MetricsBuilderConfig, settings receiver.Settings, opt
 		resourceAttributeIncludeFilter:        make(map[string]filter.Filter),
 		resourceAttributeExcludeFilter:        make(map[string]filter.Filter),
 	}
-	if mbc.ResourceAttributes.ShellyDeviceAlias.MetricsInclude != nil {
-		mb.resourceAttributeIncludeFilter["shelly.device.alias"] = filter.CreateFilter(mbc.ResourceAttributes.ShellyDeviceAlias.MetricsInclude)
-	}
-	if mbc.ResourceAttributes.ShellyDeviceAlias.MetricsExclude != nil {
-		mb.resourceAttributeExcludeFilter["shelly.device.alias"] = filter.CreateFilter(mbc.ResourceAttributes.ShellyDeviceAlias.MetricsExclude)
-	}
 	if mbc.ResourceAttributes.ShellyDeviceGen.MetricsInclude != nil {
 		mb.resourceAttributeIncludeFilter["shelly.device.gen"] = filter.CreateFilter(mbc.ResourceAttributes.ShellyDeviceGen.MetricsInclude)
 	}
 	if mbc.ResourceAttributes.ShellyDeviceGen.MetricsExclude != nil {
 		mb.resourceAttributeExcludeFilter["shelly.device.gen"] = filter.CreateFilter(mbc.ResourceAttributes.ShellyDeviceGen.MetricsExclude)
-	}
-	if mbc.ResourceAttributes.ShellyDeviceID.MetricsInclude != nil {
-		mb.resourceAttributeIncludeFilter["shelly.device.id"] = filter.CreateFilter(mbc.ResourceAttributes.ShellyDeviceID.MetricsInclude)
-	}
-	if mbc.ResourceAttributes.ShellyDeviceID.MetricsExclude != nil {
-		mb.resourceAttributeExcludeFilter["shelly.device.id"] = filter.CreateFilter(mbc.ResourceAttributes.ShellyDeviceID.MetricsExclude)
 	}
 	if mbc.ResourceAttributes.ShellyDeviceMac.MetricsInclude != nil {
 		mb.resourceAttributeIncludeFilter["shelly.device.mac"] = filter.CreateFilter(mbc.ResourceAttributes.ShellyDeviceMac.MetricsInclude)
@@ -1431,73 +1659,73 @@ func (mb *MetricsBuilder) Emit(options ...ResourceMetricsOption) pmetric.Metrics
 }
 
 // RecordShellyConnectedDataPoint adds a data point to shelly.connected metric.
-func (mb *MetricsBuilder) RecordShellyConnectedDataPoint(ts pcommon.Timestamp, val int64, shellyInterfaceAttributeValue string) {
-	mb.metricShellyConnected.recordDataPoint(mb.startTime, ts, val, shellyInterfaceAttributeValue)
+func (mb *MetricsBuilder) RecordShellyConnectedDataPoint(ts pcommon.Timestamp, val int64, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string, shellyInterfaceAttributeValue string) {
+	mb.metricShellyConnected.recordDataPoint(mb.startTime, ts, val, shellyDeviceAliasAttributeValue, shellyDeviceIDAttributeValue, shellyInterfaceAttributeValue)
 }
 
 // RecordShellyDeviceRAMFreeDataPoint adds a data point to shelly.device.ram_free metric.
-func (mb *MetricsBuilder) RecordShellyDeviceRAMFreeDataPoint(ts pcommon.Timestamp, val int64) {
-	mb.metricShellyDeviceRAMFree.recordDataPoint(mb.startTime, ts, val)
+func (mb *MetricsBuilder) RecordShellyDeviceRAMFreeDataPoint(ts pcommon.Timestamp, val int64, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
+	mb.metricShellyDeviceRAMFree.recordDataPoint(mb.startTime, ts, val, shellyDeviceAliasAttributeValue, shellyDeviceIDAttributeValue)
 }
 
 // RecordShellyDeviceUpDataPoint adds a data point to shelly.device.up metric.
-func (mb *MetricsBuilder) RecordShellyDeviceUpDataPoint(ts pcommon.Timestamp, val int64) {
-	mb.metricShellyDeviceUp.recordDataPoint(mb.startTime, ts, val)
+func (mb *MetricsBuilder) RecordShellyDeviceUpDataPoint(ts pcommon.Timestamp, val int64, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
+	mb.metricShellyDeviceUp.recordDataPoint(mb.startTime, ts, val, shellyDeviceAliasAttributeValue, shellyDeviceIDAttributeValue)
 }
 
 // RecordShellyDeviceUptimeDataPoint adds a data point to shelly.device.uptime metric.
-func (mb *MetricsBuilder) RecordShellyDeviceUptimeDataPoint(ts pcommon.Timestamp, val int64) {
-	mb.metricShellyDeviceUptime.recordDataPoint(mb.startTime, ts, val)
+func (mb *MetricsBuilder) RecordShellyDeviceUptimeDataPoint(ts pcommon.Timestamp, val int64, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
+	mb.metricShellyDeviceUptime.recordDataPoint(mb.startTime, ts, val, shellyDeviceAliasAttributeValue, shellyDeviceIDAttributeValue)
 }
 
 // RecordShellyInputStateDataPoint adds a data point to shelly.input.state metric.
-func (mb *MetricsBuilder) RecordShellyInputStateDataPoint(ts pcommon.Timestamp, val int64, shellyComponentAttributeValue string) {
-	mb.metricShellyInputState.recordDataPoint(mb.startTime, ts, val, shellyComponentAttributeValue)
+func (mb *MetricsBuilder) RecordShellyInputStateDataPoint(ts pcommon.Timestamp, val int64, shellyComponentAttributeValue string, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
+	mb.metricShellyInputState.recordDataPoint(mb.startTime, ts, val, shellyComponentAttributeValue, shellyDeviceAliasAttributeValue, shellyDeviceIDAttributeValue)
 }
 
 // RecordShellySwitchCurrentDataPoint adds a data point to shelly.switch.current metric.
-func (mb *MetricsBuilder) RecordShellySwitchCurrentDataPoint(ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string) {
-	mb.metricShellySwitchCurrent.recordDataPoint(mb.startTime, ts, val, shellyComponentAttributeValue)
+func (mb *MetricsBuilder) RecordShellySwitchCurrentDataPoint(ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
+	mb.metricShellySwitchCurrent.recordDataPoint(mb.startTime, ts, val, shellyComponentAttributeValue, shellyDeviceAliasAttributeValue, shellyDeviceIDAttributeValue)
 }
 
 // RecordShellySwitchEnergyReturnedTotalDataPoint adds a data point to shelly.switch.energy_returned_total metric.
-func (mb *MetricsBuilder) RecordShellySwitchEnergyReturnedTotalDataPoint(ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string) {
-	mb.metricShellySwitchEnergyReturnedTotal.recordDataPoint(mb.startTime, ts, val, shellyComponentAttributeValue)
+func (mb *MetricsBuilder) RecordShellySwitchEnergyReturnedTotalDataPoint(ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
+	mb.metricShellySwitchEnergyReturnedTotal.recordDataPoint(mb.startTime, ts, val, shellyComponentAttributeValue, shellyDeviceAliasAttributeValue, shellyDeviceIDAttributeValue)
 }
 
 // RecordShellySwitchEnergyTotalDataPoint adds a data point to shelly.switch.energy_total metric.
-func (mb *MetricsBuilder) RecordShellySwitchEnergyTotalDataPoint(ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string) {
-	mb.metricShellySwitchEnergyTotal.recordDataPoint(mb.startTime, ts, val, shellyComponentAttributeValue)
+func (mb *MetricsBuilder) RecordShellySwitchEnergyTotalDataPoint(ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
+	mb.metricShellySwitchEnergyTotal.recordDataPoint(mb.startTime, ts, val, shellyComponentAttributeValue, shellyDeviceAliasAttributeValue, shellyDeviceIDAttributeValue)
 }
 
 // RecordShellySwitchFrequencyDataPoint adds a data point to shelly.switch.frequency metric.
-func (mb *MetricsBuilder) RecordShellySwitchFrequencyDataPoint(ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string) {
-	mb.metricShellySwitchFrequency.recordDataPoint(mb.startTime, ts, val, shellyComponentAttributeValue)
+func (mb *MetricsBuilder) RecordShellySwitchFrequencyDataPoint(ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
+	mb.metricShellySwitchFrequency.recordDataPoint(mb.startTime, ts, val, shellyComponentAttributeValue, shellyDeviceAliasAttributeValue, shellyDeviceIDAttributeValue)
 }
 
 // RecordShellySwitchOutputDataPoint adds a data point to shelly.switch.output metric.
-func (mb *MetricsBuilder) RecordShellySwitchOutputDataPoint(ts pcommon.Timestamp, val int64, shellyComponentAttributeValue string) {
-	mb.metricShellySwitchOutput.recordDataPoint(mb.startTime, ts, val, shellyComponentAttributeValue)
+func (mb *MetricsBuilder) RecordShellySwitchOutputDataPoint(ts pcommon.Timestamp, val int64, shellyComponentAttributeValue string, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
+	mb.metricShellySwitchOutput.recordDataPoint(mb.startTime, ts, val, shellyComponentAttributeValue, shellyDeviceAliasAttributeValue, shellyDeviceIDAttributeValue)
 }
 
 // RecordShellySwitchPowerDataPoint adds a data point to shelly.switch.power metric.
-func (mb *MetricsBuilder) RecordShellySwitchPowerDataPoint(ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string) {
-	mb.metricShellySwitchPower.recordDataPoint(mb.startTime, ts, val, shellyComponentAttributeValue)
+func (mb *MetricsBuilder) RecordShellySwitchPowerDataPoint(ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
+	mb.metricShellySwitchPower.recordDataPoint(mb.startTime, ts, val, shellyComponentAttributeValue, shellyDeviceAliasAttributeValue, shellyDeviceIDAttributeValue)
 }
 
 // RecordShellySwitchTemperatureDataPoint adds a data point to shelly.switch.temperature metric.
-func (mb *MetricsBuilder) RecordShellySwitchTemperatureDataPoint(ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string) {
-	mb.metricShellySwitchTemperature.recordDataPoint(mb.startTime, ts, val, shellyComponentAttributeValue)
+func (mb *MetricsBuilder) RecordShellySwitchTemperatureDataPoint(ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
+	mb.metricShellySwitchTemperature.recordDataPoint(mb.startTime, ts, val, shellyComponentAttributeValue, shellyDeviceAliasAttributeValue, shellyDeviceIDAttributeValue)
 }
 
 // RecordShellySwitchVoltageDataPoint adds a data point to shelly.switch.voltage metric.
-func (mb *MetricsBuilder) RecordShellySwitchVoltageDataPoint(ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string) {
-	mb.metricShellySwitchVoltage.recordDataPoint(mb.startTime, ts, val, shellyComponentAttributeValue)
+func (mb *MetricsBuilder) RecordShellySwitchVoltageDataPoint(ts pcommon.Timestamp, val float64, shellyComponentAttributeValue string, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
+	mb.metricShellySwitchVoltage.recordDataPoint(mb.startTime, ts, val, shellyComponentAttributeValue, shellyDeviceAliasAttributeValue, shellyDeviceIDAttributeValue)
 }
 
 // RecordShellyWifiRssiDataPoint adds a data point to shelly.wifi.rssi metric.
-func (mb *MetricsBuilder) RecordShellyWifiRssiDataPoint(ts pcommon.Timestamp, val int64) {
-	mb.metricShellyWifiRssi.recordDataPoint(mb.startTime, ts, val)
+func (mb *MetricsBuilder) RecordShellyWifiRssiDataPoint(ts pcommon.Timestamp, val int64, shellyDeviceAliasAttributeValue string, shellyDeviceIDAttributeValue string) {
+	mb.metricShellyWifiRssi.recordDataPoint(mb.startTime, ts, val, shellyDeviceAliasAttributeValue, shellyDeviceIDAttributeValue)
 }
 
 // Reset resets metrics builder to its initial state. It should be used when external metrics source is restarted,

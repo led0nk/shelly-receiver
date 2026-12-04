@@ -29,70 +29,76 @@ func TestMetricsBuilderConfig(t *testing.T) {
 					ShellyConnected: ShellyConnectedMetricConfig{
 						Enabled:             true,
 						AggregationStrategy: AggregationStrategyAvg,
-						EnabledAttributes:   []ShellyConnectedMetricAttributeKey{ShellyConnectedMetricAttributeKeyShellyInterface},
+						EnabledAttributes:   []ShellyConnectedMetricAttributeKey{ShellyConnectedMetricAttributeKeyShellyDeviceAlias, ShellyConnectedMetricAttributeKeyShellyDeviceID, ShellyConnectedMetricAttributeKeyShellyInterface},
 					},
 					ShellyDeviceRAMFree: ShellyDeviceRAMFreeMetricConfig{
-						Enabled: true,
+						Enabled:             true,
+						AggregationStrategy: AggregationStrategyAvg,
+						EnabledAttributes:   []ShellyDeviceRAMFreeMetricAttributeKey{ShellyDeviceRAMFreeMetricAttributeKeyShellyDeviceAlias, ShellyDeviceRAMFreeMetricAttributeKeyShellyDeviceID},
 					},
 					ShellyDeviceUp: ShellyDeviceUpMetricConfig{
-						Enabled: true,
+						Enabled:             true,
+						AggregationStrategy: AggregationStrategyAvg,
+						EnabledAttributes:   []ShellyDeviceUpMetricAttributeKey{ShellyDeviceUpMetricAttributeKeyShellyDeviceAlias, ShellyDeviceUpMetricAttributeKeyShellyDeviceID},
 					},
 					ShellyDeviceUptime: ShellyDeviceUptimeMetricConfig{
-						Enabled: true,
+						Enabled:             true,
+						AggregationStrategy: AggregationStrategyAvg,
+						EnabledAttributes:   []ShellyDeviceUptimeMetricAttributeKey{ShellyDeviceUptimeMetricAttributeKeyShellyDeviceAlias, ShellyDeviceUptimeMetricAttributeKeyShellyDeviceID},
 					},
 					ShellyInputState: ShellyInputStateMetricConfig{
 						Enabled:             true,
 						AggregationStrategy: AggregationStrategyAvg,
-						EnabledAttributes:   []ShellyInputStateMetricAttributeKey{ShellyInputStateMetricAttributeKeyShellyComponent},
+						EnabledAttributes:   []ShellyInputStateMetricAttributeKey{ShellyInputStateMetricAttributeKeyShellyComponent, ShellyInputStateMetricAttributeKeyShellyDeviceAlias, ShellyInputStateMetricAttributeKeyShellyDeviceID},
 					},
 					ShellySwitchCurrent: ShellySwitchCurrentMetricConfig{
 						Enabled:             true,
 						AggregationStrategy: AggregationStrategyAvg,
-						EnabledAttributes:   []ShellySwitchCurrentMetricAttributeKey{ShellySwitchCurrentMetricAttributeKeyShellyComponent},
+						EnabledAttributes:   []ShellySwitchCurrentMetricAttributeKey{ShellySwitchCurrentMetricAttributeKeyShellyComponent, ShellySwitchCurrentMetricAttributeKeyShellyDeviceAlias, ShellySwitchCurrentMetricAttributeKeyShellyDeviceID},
 					},
 					ShellySwitchEnergyReturnedTotal: ShellySwitchEnergyReturnedTotalMetricConfig{
 						Enabled:             true,
 						AggregationStrategy: AggregationStrategySum,
-						EnabledAttributes:   []ShellySwitchEnergyReturnedTotalMetricAttributeKey{ShellySwitchEnergyReturnedTotalMetricAttributeKeyShellyComponent},
+						EnabledAttributes:   []ShellySwitchEnergyReturnedTotalMetricAttributeKey{ShellySwitchEnergyReturnedTotalMetricAttributeKeyShellyComponent, ShellySwitchEnergyReturnedTotalMetricAttributeKeyShellyDeviceAlias, ShellySwitchEnergyReturnedTotalMetricAttributeKeyShellyDeviceID},
 					},
 					ShellySwitchEnergyTotal: ShellySwitchEnergyTotalMetricConfig{
 						Enabled:             true,
 						AggregationStrategy: AggregationStrategySum,
-						EnabledAttributes:   []ShellySwitchEnergyTotalMetricAttributeKey{ShellySwitchEnergyTotalMetricAttributeKeyShellyComponent},
+						EnabledAttributes:   []ShellySwitchEnergyTotalMetricAttributeKey{ShellySwitchEnergyTotalMetricAttributeKeyShellyComponent, ShellySwitchEnergyTotalMetricAttributeKeyShellyDeviceAlias, ShellySwitchEnergyTotalMetricAttributeKeyShellyDeviceID},
 					},
 					ShellySwitchFrequency: ShellySwitchFrequencyMetricConfig{
 						Enabled:             true,
 						AggregationStrategy: AggregationStrategyAvg,
-						EnabledAttributes:   []ShellySwitchFrequencyMetricAttributeKey{ShellySwitchFrequencyMetricAttributeKeyShellyComponent},
+						EnabledAttributes:   []ShellySwitchFrequencyMetricAttributeKey{ShellySwitchFrequencyMetricAttributeKeyShellyComponent, ShellySwitchFrequencyMetricAttributeKeyShellyDeviceAlias, ShellySwitchFrequencyMetricAttributeKeyShellyDeviceID},
 					},
 					ShellySwitchOutput: ShellySwitchOutputMetricConfig{
 						Enabled:             true,
 						AggregationStrategy: AggregationStrategyAvg,
-						EnabledAttributes:   []ShellySwitchOutputMetricAttributeKey{ShellySwitchOutputMetricAttributeKeyShellyComponent},
+						EnabledAttributes:   []ShellySwitchOutputMetricAttributeKey{ShellySwitchOutputMetricAttributeKeyShellyComponent, ShellySwitchOutputMetricAttributeKeyShellyDeviceAlias, ShellySwitchOutputMetricAttributeKeyShellyDeviceID},
 					},
 					ShellySwitchPower: ShellySwitchPowerMetricConfig{
 						Enabled:             true,
 						AggregationStrategy: AggregationStrategyAvg,
-						EnabledAttributes:   []ShellySwitchPowerMetricAttributeKey{ShellySwitchPowerMetricAttributeKeyShellyComponent},
+						EnabledAttributes:   []ShellySwitchPowerMetricAttributeKey{ShellySwitchPowerMetricAttributeKeyShellyComponent, ShellySwitchPowerMetricAttributeKeyShellyDeviceAlias, ShellySwitchPowerMetricAttributeKeyShellyDeviceID},
 					},
 					ShellySwitchTemperature: ShellySwitchTemperatureMetricConfig{
 						Enabled:             true,
 						AggregationStrategy: AggregationStrategyAvg,
-						EnabledAttributes:   []ShellySwitchTemperatureMetricAttributeKey{ShellySwitchTemperatureMetricAttributeKeyShellyComponent},
+						EnabledAttributes:   []ShellySwitchTemperatureMetricAttributeKey{ShellySwitchTemperatureMetricAttributeKeyShellyComponent, ShellySwitchTemperatureMetricAttributeKeyShellyDeviceAlias, ShellySwitchTemperatureMetricAttributeKeyShellyDeviceID},
 					},
 					ShellySwitchVoltage: ShellySwitchVoltageMetricConfig{
 						Enabled:             true,
 						AggregationStrategy: AggregationStrategyAvg,
-						EnabledAttributes:   []ShellySwitchVoltageMetricAttributeKey{ShellySwitchVoltageMetricAttributeKeyShellyComponent},
+						EnabledAttributes:   []ShellySwitchVoltageMetricAttributeKey{ShellySwitchVoltageMetricAttributeKeyShellyComponent, ShellySwitchVoltageMetricAttributeKeyShellyDeviceAlias, ShellySwitchVoltageMetricAttributeKeyShellyDeviceID},
 					},
 					ShellyWifiRssi: ShellyWifiRssiMetricConfig{
-						Enabled: true,
+						Enabled:             true,
+						AggregationStrategy: AggregationStrategyAvg,
+						EnabledAttributes:   []ShellyWifiRssiMetricAttributeKey{ShellyWifiRssiMetricAttributeKeyShellyDeviceAlias, ShellyWifiRssiMetricAttributeKeyShellyDeviceID},
 					},
 				},
 				ResourceAttributes: ResourceAttributesConfig{
-					ShellyDeviceAlias: ResourceAttributeConfig{Enabled: true},
 					ShellyDeviceGen:   ResourceAttributeConfig{Enabled: true},
-					ShellyDeviceID:    ResourceAttributeConfig{Enabled: true},
 					ShellyDeviceMac:   ResourceAttributeConfig{Enabled: true},
 					ShellyDeviceModel: ResourceAttributeConfig{Enabled: true},
 				},
@@ -105,70 +111,76 @@ func TestMetricsBuilderConfig(t *testing.T) {
 					ShellyConnected: ShellyConnectedMetricConfig{
 						Enabled:             false,
 						AggregationStrategy: AggregationStrategyAvg,
-						EnabledAttributes:   []ShellyConnectedMetricAttributeKey{ShellyConnectedMetricAttributeKeyShellyInterface},
+						EnabledAttributes:   []ShellyConnectedMetricAttributeKey{ShellyConnectedMetricAttributeKeyShellyDeviceAlias, ShellyConnectedMetricAttributeKeyShellyDeviceID, ShellyConnectedMetricAttributeKeyShellyInterface},
 					},
 					ShellyDeviceRAMFree: ShellyDeviceRAMFreeMetricConfig{
-						Enabled: false,
+						Enabled:             false,
+						AggregationStrategy: AggregationStrategyAvg,
+						EnabledAttributes:   []ShellyDeviceRAMFreeMetricAttributeKey{ShellyDeviceRAMFreeMetricAttributeKeyShellyDeviceAlias, ShellyDeviceRAMFreeMetricAttributeKeyShellyDeviceID},
 					},
 					ShellyDeviceUp: ShellyDeviceUpMetricConfig{
-						Enabled: false,
+						Enabled:             false,
+						AggregationStrategy: AggregationStrategyAvg,
+						EnabledAttributes:   []ShellyDeviceUpMetricAttributeKey{ShellyDeviceUpMetricAttributeKeyShellyDeviceAlias, ShellyDeviceUpMetricAttributeKeyShellyDeviceID},
 					},
 					ShellyDeviceUptime: ShellyDeviceUptimeMetricConfig{
-						Enabled: false,
+						Enabled:             false,
+						AggregationStrategy: AggregationStrategyAvg,
+						EnabledAttributes:   []ShellyDeviceUptimeMetricAttributeKey{ShellyDeviceUptimeMetricAttributeKeyShellyDeviceAlias, ShellyDeviceUptimeMetricAttributeKeyShellyDeviceID},
 					},
 					ShellyInputState: ShellyInputStateMetricConfig{
 						Enabled:             false,
 						AggregationStrategy: AggregationStrategyAvg,
-						EnabledAttributes:   []ShellyInputStateMetricAttributeKey{ShellyInputStateMetricAttributeKeyShellyComponent},
+						EnabledAttributes:   []ShellyInputStateMetricAttributeKey{ShellyInputStateMetricAttributeKeyShellyComponent, ShellyInputStateMetricAttributeKeyShellyDeviceAlias, ShellyInputStateMetricAttributeKeyShellyDeviceID},
 					},
 					ShellySwitchCurrent: ShellySwitchCurrentMetricConfig{
 						Enabled:             false,
 						AggregationStrategy: AggregationStrategyAvg,
-						EnabledAttributes:   []ShellySwitchCurrentMetricAttributeKey{ShellySwitchCurrentMetricAttributeKeyShellyComponent},
+						EnabledAttributes:   []ShellySwitchCurrentMetricAttributeKey{ShellySwitchCurrentMetricAttributeKeyShellyComponent, ShellySwitchCurrentMetricAttributeKeyShellyDeviceAlias, ShellySwitchCurrentMetricAttributeKeyShellyDeviceID},
 					},
 					ShellySwitchEnergyReturnedTotal: ShellySwitchEnergyReturnedTotalMetricConfig{
 						Enabled:             false,
 						AggregationStrategy: AggregationStrategySum,
-						EnabledAttributes:   []ShellySwitchEnergyReturnedTotalMetricAttributeKey{ShellySwitchEnergyReturnedTotalMetricAttributeKeyShellyComponent},
+						EnabledAttributes:   []ShellySwitchEnergyReturnedTotalMetricAttributeKey{ShellySwitchEnergyReturnedTotalMetricAttributeKeyShellyComponent, ShellySwitchEnergyReturnedTotalMetricAttributeKeyShellyDeviceAlias, ShellySwitchEnergyReturnedTotalMetricAttributeKeyShellyDeviceID},
 					},
 					ShellySwitchEnergyTotal: ShellySwitchEnergyTotalMetricConfig{
 						Enabled:             false,
 						AggregationStrategy: AggregationStrategySum,
-						EnabledAttributes:   []ShellySwitchEnergyTotalMetricAttributeKey{ShellySwitchEnergyTotalMetricAttributeKeyShellyComponent},
+						EnabledAttributes:   []ShellySwitchEnergyTotalMetricAttributeKey{ShellySwitchEnergyTotalMetricAttributeKeyShellyComponent, ShellySwitchEnergyTotalMetricAttributeKeyShellyDeviceAlias, ShellySwitchEnergyTotalMetricAttributeKeyShellyDeviceID},
 					},
 					ShellySwitchFrequency: ShellySwitchFrequencyMetricConfig{
 						Enabled:             false,
 						AggregationStrategy: AggregationStrategyAvg,
-						EnabledAttributes:   []ShellySwitchFrequencyMetricAttributeKey{ShellySwitchFrequencyMetricAttributeKeyShellyComponent},
+						EnabledAttributes:   []ShellySwitchFrequencyMetricAttributeKey{ShellySwitchFrequencyMetricAttributeKeyShellyComponent, ShellySwitchFrequencyMetricAttributeKeyShellyDeviceAlias, ShellySwitchFrequencyMetricAttributeKeyShellyDeviceID},
 					},
 					ShellySwitchOutput: ShellySwitchOutputMetricConfig{
 						Enabled:             false,
 						AggregationStrategy: AggregationStrategyAvg,
-						EnabledAttributes:   []ShellySwitchOutputMetricAttributeKey{ShellySwitchOutputMetricAttributeKeyShellyComponent},
+						EnabledAttributes:   []ShellySwitchOutputMetricAttributeKey{ShellySwitchOutputMetricAttributeKeyShellyComponent, ShellySwitchOutputMetricAttributeKeyShellyDeviceAlias, ShellySwitchOutputMetricAttributeKeyShellyDeviceID},
 					},
 					ShellySwitchPower: ShellySwitchPowerMetricConfig{
 						Enabled:             false,
 						AggregationStrategy: AggregationStrategyAvg,
-						EnabledAttributes:   []ShellySwitchPowerMetricAttributeKey{ShellySwitchPowerMetricAttributeKeyShellyComponent},
+						EnabledAttributes:   []ShellySwitchPowerMetricAttributeKey{ShellySwitchPowerMetricAttributeKeyShellyComponent, ShellySwitchPowerMetricAttributeKeyShellyDeviceAlias, ShellySwitchPowerMetricAttributeKeyShellyDeviceID},
 					},
 					ShellySwitchTemperature: ShellySwitchTemperatureMetricConfig{
 						Enabled:             false,
 						AggregationStrategy: AggregationStrategyAvg,
-						EnabledAttributes:   []ShellySwitchTemperatureMetricAttributeKey{ShellySwitchTemperatureMetricAttributeKeyShellyComponent},
+						EnabledAttributes:   []ShellySwitchTemperatureMetricAttributeKey{ShellySwitchTemperatureMetricAttributeKeyShellyComponent, ShellySwitchTemperatureMetricAttributeKeyShellyDeviceAlias, ShellySwitchTemperatureMetricAttributeKeyShellyDeviceID},
 					},
 					ShellySwitchVoltage: ShellySwitchVoltageMetricConfig{
 						Enabled:             false,
 						AggregationStrategy: AggregationStrategyAvg,
-						EnabledAttributes:   []ShellySwitchVoltageMetricAttributeKey{ShellySwitchVoltageMetricAttributeKeyShellyComponent},
+						EnabledAttributes:   []ShellySwitchVoltageMetricAttributeKey{ShellySwitchVoltageMetricAttributeKeyShellyComponent, ShellySwitchVoltageMetricAttributeKeyShellyDeviceAlias, ShellySwitchVoltageMetricAttributeKeyShellyDeviceID},
 					},
 					ShellyWifiRssi: ShellyWifiRssiMetricConfig{
-						Enabled: false,
+						Enabled:             false,
+						AggregationStrategy: AggregationStrategyAvg,
+						EnabledAttributes:   []ShellyWifiRssiMetricAttributeKey{ShellyWifiRssiMetricAttributeKeyShellyDeviceAlias, ShellyWifiRssiMetricAttributeKeyShellyDeviceID},
 					},
 				},
 				ResourceAttributes: ResourceAttributesConfig{
-					ShellyDeviceAlias: ResourceAttributeConfig{Enabled: false},
 					ShellyDeviceGen:   ResourceAttributeConfig{Enabled: false},
-					ShellyDeviceID:    ResourceAttributeConfig{Enabled: false},
 					ShellyDeviceMac:   ResourceAttributeConfig{Enabled: false},
 					ShellyDeviceModel: ResourceAttributeConfig{Enabled: false},
 				},
@@ -188,9 +200,45 @@ func TestShellyConnectedMetricsConfig_Validate(t *testing.T) {
 	require.NoError(t, cfg.Validate())
 
 	cfg.EnabledAttributes = []ShellyConnectedMetricAttributeKey{"invalid"}
-	require.ErrorContains(t, cfg.Validate(), "metric shelly.connected doesn't have an attribute invalid, valid attributes: [shelly.interface]")
+	require.ErrorContains(t, cfg.Validate(), "metric shelly.connected doesn't have an attribute invalid, valid attributes: [shelly.device.alias, shelly.device.id, shelly.interface]")
 
 	cfg = DefaultMetricsConfig().ShellyConnected
+	cfg.AggregationStrategy = "invalid"
+	require.ErrorContains(t, cfg.Validate(), "invalid aggregation strategy")
+}
+
+func TestShellyDeviceRAMFreeMetricsConfig_Validate(t *testing.T) {
+	cfg := DefaultMetricsConfig().ShellyDeviceRAMFree
+	require.NoError(t, cfg.Validate())
+
+	cfg.EnabledAttributes = []ShellyDeviceRAMFreeMetricAttributeKey{"invalid"}
+	require.ErrorContains(t, cfg.Validate(), "metric shelly.device.ram_free doesn't have an attribute invalid, valid attributes: [shelly.device.alias, shelly.device.id]")
+
+	cfg = DefaultMetricsConfig().ShellyDeviceRAMFree
+	cfg.AggregationStrategy = "invalid"
+	require.ErrorContains(t, cfg.Validate(), "invalid aggregation strategy")
+}
+
+func TestShellyDeviceUpMetricsConfig_Validate(t *testing.T) {
+	cfg := DefaultMetricsConfig().ShellyDeviceUp
+	require.NoError(t, cfg.Validate())
+
+	cfg.EnabledAttributes = []ShellyDeviceUpMetricAttributeKey{"invalid"}
+	require.ErrorContains(t, cfg.Validate(), "metric shelly.device.up doesn't have an attribute invalid, valid attributes: [shelly.device.alias, shelly.device.id]")
+
+	cfg = DefaultMetricsConfig().ShellyDeviceUp
+	cfg.AggregationStrategy = "invalid"
+	require.ErrorContains(t, cfg.Validate(), "invalid aggregation strategy")
+}
+
+func TestShellyDeviceUptimeMetricsConfig_Validate(t *testing.T) {
+	cfg := DefaultMetricsConfig().ShellyDeviceUptime
+	require.NoError(t, cfg.Validate())
+
+	cfg.EnabledAttributes = []ShellyDeviceUptimeMetricAttributeKey{"invalid"}
+	require.ErrorContains(t, cfg.Validate(), "metric shelly.device.uptime doesn't have an attribute invalid, valid attributes: [shelly.device.alias, shelly.device.id]")
+
+	cfg = DefaultMetricsConfig().ShellyDeviceUptime
 	cfg.AggregationStrategy = "invalid"
 	require.ErrorContains(t, cfg.Validate(), "invalid aggregation strategy")
 }
@@ -200,7 +248,7 @@ func TestShellyInputStateMetricsConfig_Validate(t *testing.T) {
 	require.NoError(t, cfg.Validate())
 
 	cfg.EnabledAttributes = []ShellyInputStateMetricAttributeKey{"invalid"}
-	require.ErrorContains(t, cfg.Validate(), "metric shelly.input.state doesn't have an attribute invalid, valid attributes: [shelly.component]")
+	require.ErrorContains(t, cfg.Validate(), "metric shelly.input.state doesn't have an attribute invalid, valid attributes: [shelly.component, shelly.device.alias, shelly.device.id]")
 
 	cfg = DefaultMetricsConfig().ShellyInputState
 	cfg.AggregationStrategy = "invalid"
@@ -212,7 +260,7 @@ func TestShellySwitchCurrentMetricsConfig_Validate(t *testing.T) {
 	require.NoError(t, cfg.Validate())
 
 	cfg.EnabledAttributes = []ShellySwitchCurrentMetricAttributeKey{"invalid"}
-	require.ErrorContains(t, cfg.Validate(), "metric shelly.switch.current doesn't have an attribute invalid, valid attributes: [shelly.component]")
+	require.ErrorContains(t, cfg.Validate(), "metric shelly.switch.current doesn't have an attribute invalid, valid attributes: [shelly.component, shelly.device.alias, shelly.device.id]")
 
 	cfg = DefaultMetricsConfig().ShellySwitchCurrent
 	cfg.AggregationStrategy = "invalid"
@@ -224,7 +272,7 @@ func TestShellySwitchEnergyReturnedTotalMetricsConfig_Validate(t *testing.T) {
 	require.NoError(t, cfg.Validate())
 
 	cfg.EnabledAttributes = []ShellySwitchEnergyReturnedTotalMetricAttributeKey{"invalid"}
-	require.ErrorContains(t, cfg.Validate(), "metric shelly.switch.energy_returned_total doesn't have an attribute invalid, valid attributes: [shelly.component]")
+	require.ErrorContains(t, cfg.Validate(), "metric shelly.switch.energy_returned_total doesn't have an attribute invalid, valid attributes: [shelly.component, shelly.device.alias, shelly.device.id]")
 
 	cfg = DefaultMetricsConfig().ShellySwitchEnergyReturnedTotal
 	cfg.AggregationStrategy = "invalid"
@@ -236,7 +284,7 @@ func TestShellySwitchEnergyTotalMetricsConfig_Validate(t *testing.T) {
 	require.NoError(t, cfg.Validate())
 
 	cfg.EnabledAttributes = []ShellySwitchEnergyTotalMetricAttributeKey{"invalid"}
-	require.ErrorContains(t, cfg.Validate(), "metric shelly.switch.energy_total doesn't have an attribute invalid, valid attributes: [shelly.component]")
+	require.ErrorContains(t, cfg.Validate(), "metric shelly.switch.energy_total doesn't have an attribute invalid, valid attributes: [shelly.component, shelly.device.alias, shelly.device.id]")
 
 	cfg = DefaultMetricsConfig().ShellySwitchEnergyTotal
 	cfg.AggregationStrategy = "invalid"
@@ -248,7 +296,7 @@ func TestShellySwitchFrequencyMetricsConfig_Validate(t *testing.T) {
 	require.NoError(t, cfg.Validate())
 
 	cfg.EnabledAttributes = []ShellySwitchFrequencyMetricAttributeKey{"invalid"}
-	require.ErrorContains(t, cfg.Validate(), "metric shelly.switch.frequency doesn't have an attribute invalid, valid attributes: [shelly.component]")
+	require.ErrorContains(t, cfg.Validate(), "metric shelly.switch.frequency doesn't have an attribute invalid, valid attributes: [shelly.component, shelly.device.alias, shelly.device.id]")
 
 	cfg = DefaultMetricsConfig().ShellySwitchFrequency
 	cfg.AggregationStrategy = "invalid"
@@ -260,7 +308,7 @@ func TestShellySwitchOutputMetricsConfig_Validate(t *testing.T) {
 	require.NoError(t, cfg.Validate())
 
 	cfg.EnabledAttributes = []ShellySwitchOutputMetricAttributeKey{"invalid"}
-	require.ErrorContains(t, cfg.Validate(), "metric shelly.switch.output doesn't have an attribute invalid, valid attributes: [shelly.component]")
+	require.ErrorContains(t, cfg.Validate(), "metric shelly.switch.output doesn't have an attribute invalid, valid attributes: [shelly.component, shelly.device.alias, shelly.device.id]")
 
 	cfg = DefaultMetricsConfig().ShellySwitchOutput
 	cfg.AggregationStrategy = "invalid"
@@ -272,7 +320,7 @@ func TestShellySwitchPowerMetricsConfig_Validate(t *testing.T) {
 	require.NoError(t, cfg.Validate())
 
 	cfg.EnabledAttributes = []ShellySwitchPowerMetricAttributeKey{"invalid"}
-	require.ErrorContains(t, cfg.Validate(), "metric shelly.switch.power doesn't have an attribute invalid, valid attributes: [shelly.component]")
+	require.ErrorContains(t, cfg.Validate(), "metric shelly.switch.power doesn't have an attribute invalid, valid attributes: [shelly.component, shelly.device.alias, shelly.device.id]")
 
 	cfg = DefaultMetricsConfig().ShellySwitchPower
 	cfg.AggregationStrategy = "invalid"
@@ -284,7 +332,7 @@ func TestShellySwitchTemperatureMetricsConfig_Validate(t *testing.T) {
 	require.NoError(t, cfg.Validate())
 
 	cfg.EnabledAttributes = []ShellySwitchTemperatureMetricAttributeKey{"invalid"}
-	require.ErrorContains(t, cfg.Validate(), "metric shelly.switch.temperature doesn't have an attribute invalid, valid attributes: [shelly.component]")
+	require.ErrorContains(t, cfg.Validate(), "metric shelly.switch.temperature doesn't have an attribute invalid, valid attributes: [shelly.component, shelly.device.alias, shelly.device.id]")
 
 	cfg = DefaultMetricsConfig().ShellySwitchTemperature
 	cfg.AggregationStrategy = "invalid"
@@ -296,9 +344,21 @@ func TestShellySwitchVoltageMetricsConfig_Validate(t *testing.T) {
 	require.NoError(t, cfg.Validate())
 
 	cfg.EnabledAttributes = []ShellySwitchVoltageMetricAttributeKey{"invalid"}
-	require.ErrorContains(t, cfg.Validate(), "metric shelly.switch.voltage doesn't have an attribute invalid, valid attributes: [shelly.component]")
+	require.ErrorContains(t, cfg.Validate(), "metric shelly.switch.voltage doesn't have an attribute invalid, valid attributes: [shelly.component, shelly.device.alias, shelly.device.id]")
 
 	cfg = DefaultMetricsConfig().ShellySwitchVoltage
+	cfg.AggregationStrategy = "invalid"
+	require.ErrorContains(t, cfg.Validate(), "invalid aggregation strategy")
+}
+
+func TestShellyWifiRssiMetricsConfig_Validate(t *testing.T) {
+	cfg := DefaultMetricsConfig().ShellyWifiRssi
+	require.NoError(t, cfg.Validate())
+
+	cfg.EnabledAttributes = []ShellyWifiRssiMetricAttributeKey{"invalid"}
+	require.ErrorContains(t, cfg.Validate(), "metric shelly.wifi.rssi doesn't have an attribute invalid, valid attributes: [shelly.device.alias, shelly.device.id]")
+
+	cfg = DefaultMetricsConfig().ShellyWifiRssi
 	cfg.AggregationStrategy = "invalid"
 	require.ErrorContains(t, cfg.Validate(), "invalid aggregation strategy")
 }
@@ -325,9 +385,7 @@ func TestResourceAttributesConfig(t *testing.T) {
 		{
 			name: "all_set",
 			want: ResourceAttributesConfig{
-				ShellyDeviceAlias: ResourceAttributeConfig{Enabled: true},
 				ShellyDeviceGen:   ResourceAttributeConfig{Enabled: true},
-				ShellyDeviceID:    ResourceAttributeConfig{Enabled: true},
 				ShellyDeviceMac:   ResourceAttributeConfig{Enabled: true},
 				ShellyDeviceModel: ResourceAttributeConfig{Enabled: true},
 			},
@@ -335,9 +393,7 @@ func TestResourceAttributesConfig(t *testing.T) {
 		{
 			name: "none_set",
 			want: ResourceAttributesConfig{
-				ShellyDeviceAlias: ResourceAttributeConfig{Enabled: false},
 				ShellyDeviceGen:   ResourceAttributeConfig{Enabled: false},
-				ShellyDeviceID:    ResourceAttributeConfig{Enabled: false},
 				ShellyDeviceMac:   ResourceAttributeConfig{Enabled: false},
 				ShellyDeviceModel: ResourceAttributeConfig{Enabled: false},
 			},

@@ -164,13 +164,11 @@ func (s *shellyScraper) start(ctx context.Context, host component.Host) error {
 		device.gen = info.Gen
 
 		rb := s.mb.NewResourceBuilder()
-		rb.SetShellyDeviceID(info.ID)
+		// provenance only; alias and id travel as datapoint attributes so
+		// Prometheus sees them as series labels
 		rb.SetShellyDeviceMac(info.Mac)
 		rb.SetShellyDeviceModel(info.Model)
 		rb.SetShellyDeviceGen(int64(info.Gen))
-		if device.cfg.Alias != "" {
-			rb.SetShellyDeviceAlias(device.cfg.Alias)
-		}
 
 		device.resource = rb.Emit()
 	}
@@ -183,9 +181,11 @@ func (s *shellyScraper) scrape(ctx context.Context) (pmetric.Metrics, error) {
 	ts := pcommon.NewTimestampFromTime(time.Now())
 
 	for _, device := range s.devices {
+		alias := device.cfg.Alias
+
 		resp, err := s.doRequest(ctx, device, getStatusURL)
 		if err != nil {
-			s.mb.RecordShellyDeviceUpDataPoint(ts, 0)
+			s.mb.RecordShellyDeviceUpDataPoint(ts, 0, alias, device.id)
 			s.mb.EmitForResource(metadata.WithResource(device.resource))
 			errs = multierr.Append(errs, err)
 			continue
@@ -200,35 +200,35 @@ func (s *shellyScraper) scrape(ctx context.Context) (pmetric.Metrics, error) {
 		var payload statusPayload
 		err = json.NewDecoder(resp.Body).Decode(&payload)
 		if err != nil {
-			s.mb.RecordShellyDeviceUpDataPoint(ts, 0)
+			s.mb.RecordShellyDeviceUpDataPoint(ts, 0, alias, device.id)
 			s.mb.EmitForResource(metadata.WithResource(device.resource))
 			errs = multierr.Append(errs, err)
 			continue
 		}
 
-		s.mb.RecordShellyDeviceUpDataPoint(ts, 1)
+		s.mb.RecordShellyDeviceUpDataPoint(ts, 1, alias, device.id)
 
 		if payload.Switch0 != nil {
 			sw := payload.Switch0
-			s.mb.RecordShellySwitchPowerDataPoint(ts, sw.Apower, componentSwitch0)
-			s.mb.RecordShellySwitchVoltageDataPoint(ts, sw.Voltage, componentSwitch0)
-			s.mb.RecordShellySwitchCurrentDataPoint(ts, sw.Current, componentSwitch0)
-			s.mb.RecordShellySwitchFrequencyDataPoint(ts, sw.Freq, componentSwitch0)
-			s.mb.RecordShellySwitchTemperatureDataPoint(ts, sw.Temperature.Tc, componentSwitch0)
-			s.mb.RecordShellySwitchEnergyTotalDataPoint(ts, sw.Aenergy.Total, componentSwitch0)
-			s.mb.RecordShellySwitchEnergyReturnedTotalDataPoint(ts, sw.RetAenergy.Total, componentSwitch0)
-			s.mb.RecordShellySwitchOutputDataPoint(ts, boolToInt64(sw.Output), componentSwitch0)
+			s.mb.RecordShellySwitchPowerDataPoint(ts, sw.Apower, alias, componentSwitch0, device.id)
+			s.mb.RecordShellySwitchVoltageDataPoint(ts, sw.Voltage, alias, componentSwitch0, device.id)
+			s.mb.RecordShellySwitchCurrentDataPoint(ts, sw.Current, alias, componentSwitch0, device.id)
+			s.mb.RecordShellySwitchFrequencyDataPoint(ts, sw.Freq, alias, componentSwitch0, device.id)
+			s.mb.RecordShellySwitchTemperatureDataPoint(ts, sw.Temperature.Tc, alias, componentSwitch0, device.id)
+			s.mb.RecordShellySwitchEnergyTotalDataPoint(ts, sw.Aenergy.Total, alias, componentSwitch0, device.id)
+			s.mb.RecordShellySwitchEnergyReturnedTotalDataPoint(ts, sw.RetAenergy.Total, alias, componentSwitch0, device.id)
+			s.mb.RecordShellySwitchOutputDataPoint(ts, boolToInt64(sw.Output), alias, componentSwitch0, device.id)
 		}
-		s.mb.RecordShellyDeviceUptimeDataPoint(ts, payload.Sys.Uptime)
-		s.mb.RecordShellyDeviceRAMFreeDataPoint(ts, payload.Sys.RamFree)
-		s.mb.RecordShellyWifiRssiDataPoint(ts, int64(payload.Wifi.Rssi))
+		s.mb.RecordShellyDeviceUptimeDataPoint(ts, payload.Sys.Uptime, alias, device.id)
+		s.mb.RecordShellyDeviceRAMFreeDataPoint(ts, payload.Sys.RamFree, alias, device.id)
+		s.mb.RecordShellyWifiRssiDataPoint(ts, int64(payload.Wifi.Rssi), alias, device.id)
 
-		s.mb.RecordShellyConnectedDataPoint(ts, boolToInt64(payload.Cloud.Connected), interfaceCloud)
-		s.mb.RecordShellyConnectedDataPoint(ts, boolToInt64(payload.Mqtt.Connected), interfaceMqtt)
-		s.mb.RecordShellyConnectedDataPoint(ts, boolToInt64(payload.Ws.Connected), interfaceWs)
+		s.mb.RecordShellyConnectedDataPoint(ts, boolToInt64(payload.Cloud.Connected), alias, device.id, interfaceCloud)
+		s.mb.RecordShellyConnectedDataPoint(ts, boolToInt64(payload.Mqtt.Connected), alias, device.id, interfaceMqtt)
+		s.mb.RecordShellyConnectedDataPoint(ts, boolToInt64(payload.Ws.Connected), alias, device.id, interfaceWs)
 
 		if payload.Input0 != nil {
-			s.mb.RecordShellyInputStateDataPoint(ts, boolToInt64(payload.Input0.State), componentInput0)
+			s.mb.RecordShellyInputStateDataPoint(ts, boolToInt64(payload.Input0.State), alias, componentInput0, device.id)
 		}
 
 		s.mb.EmitForResource(metadata.WithResource(device.resource))

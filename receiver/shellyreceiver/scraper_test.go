@@ -25,14 +25,18 @@ func newMockDevice(t *testing.T) *httptest.Server {
 				t.Fatal(err)
 			}
 			w.WriteHeader(http.StatusOK)
-			w.Write(body)
+			if _, err := w.Write(body); err != nil {
+				t.Fatal(err)
+			}
 		case getStatusURL:
 			body, err := os.ReadFile(filepath.Join("testdata", "fixtures", "getstatus.json"))
 			if err != nil {
 				t.Fatal(err)
 			}
 			w.WriteHeader(http.StatusOK)
-			w.Write(body)
+			if _, err := w.Write(body); err != nil {
+				t.Fatal(err)
+			}
 		default:
 			w.WriteHeader(http.StatusNotFound)
 		}

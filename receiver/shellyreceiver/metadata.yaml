@@ -1,0 +1,160 @@
+display_name: Shelly Receiver
+type: shelly
+
+description: |
+  The Shelly receiver polls Shelly Gen2+ devices via their local HTTP RPC
+  (Shelly.GetDeviceInfo, Shelly.GetStatus) and reports power metrics.
+
+status:
+  class: receiver
+  stability:
+    development: [metrics]
+  distributions: []
+  codeowners:
+    active: [led0nk]
+
+resource_attributes:
+  shelly.device.gen:
+    description: API generation of the device (2, 3, ...).
+    type: int
+    enabled: true
+    stability: development
+  shelly.device.id:
+    description: Device ID reported by Shelly.GetDeviceInfo.
+    type: string
+    enabled: true
+    stability: development
+  shelly.device.mac:
+    description: MAC address reported by Shelly.GetDeviceInfo.
+    type: string
+    enabled: true
+    stability: development
+  shelly.device.model:
+    description: Model string, e.g. S3SW-001P16EU.
+    type: string
+    enabled: true
+    stability: development
+
+attributes:
+  shelly.component:
+    description: Component instance from GetStatus, e.g. "switch:0", "input:0".
+    type: string
+    requirement_level: recommended
+  shelly.interface:
+    description: Network interface reported as connected (cloud, mqtt, ws).
+    type: string
+    requirement_level: recommended
+
+metrics:
+  shelly.connected:
+    description: 1 if the given cloud/mqtt/ws interface is connected, otherwise 0.
+    enabled: true
+    stability: development
+    gauge:
+      value_type: int
+    unit: "1"
+    attributes: [shelly.interface]
+  shelly.device.ram_free:
+    description: Free heap memory of the device.
+    enabled: true
+    stability: development
+    gauge:
+      value_type: int
+    unit: By
+  shelly.device.up:
+    description: 1 if the last scrape of this device succeeded, otherwise 0.
+    enabled: true
+    stability: development
+    gauge:
+      value_type: int
+    unit: "1"
+  shelly.device.uptime:
+    description: Uptime of the device.
+    enabled: true
+    stability: development
+    gauge:
+      value_type: int
+    unit: s
+  shelly.input.state:
+    description: 1 if the physical input is engaged, otherwise 0.
+    enabled: true
+    stability: development
+    gauge:
+      value_type: int
+    unit: "1"
+    attributes: [shelly.component]
+  shelly.switch.current:
+    description: Current of the switch component.
+    enabled: true
+    stability: development
+    gauge:
+      value_type: double
+    unit: A
+    attributes: [shelly.component]
+  shelly.switch.energy_returned_total:
+    description: Total energy returned, cumulative.
+    enabled: true
+    stability: development
+    sum:
+      value_type: double
+      monotonic: true
+      aggregation_temporality: cumulative
+    unit: W.h
+    attributes: [shelly.component]
+  shelly.switch.energy_total:
+    description: Total energy consumed, cumulative.
+    enabled: true
+    stability: development
+    sum:
+      value_type: double
+      monotonic: true
+      aggregation_temporality: cumulative
+    unit: W.h
+    attributes: [shelly.component]
+  shelly.switch.frequency:
+    description: Line frequency.
+    enabled: true
+    stability: development
+    gauge:
+      value_type: double
+    unit: Hz
+    attributes: [shelly.component]
+  shelly.switch.output:
+    description: 1 if the switch output is on, otherwise 0.
+    enabled: true
+    stability: development
+    gauge:
+      value_type: int
+    unit: "1"
+    attributes: [shelly.component]
+  shelly.switch.power:
+    description: Instantaneous power of the switch component.
+    enabled: true
+    stability: development
+    gauge:
+      value_type: double
+    unit: W
+    attributes: [shelly.component]
+  shelly.switch.temperature:
+    description: Internal temperature of the switch component.
+    enabled: true
+    stability: development
+    gauge:
+      value_type: double
+    unit: Cel
+    attributes: [shelly.component]
+  shelly.switch.voltage:
+    description: Voltage of the switch component.
+    enabled: true
+    stability: development
+    gauge:
+      value_type: double
+    unit: V
+    attributes: [shelly.component]
+  shelly.wifi.rssi:
+    description: WiFi signal strength of the device.
+    enabled: true
+    stability: development
+    gauge:
+      value_type: int
+    unit: dB

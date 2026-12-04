@@ -36,4 +36,4 @@ jobs:
         run: make build-dist
 
       - name: Component present
-        run: ./dist/otelcol-shelly components | grep -q "name: shelly"
+        run: './dist/otelcol-shelly components | grep -q "name: shelly"'

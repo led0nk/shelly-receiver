@@ -39,7 +39,7 @@ jobs:
             type=raw,value=main,enable=${{ github.ref == 'refs/heads/main' }}
             type=semver,pattern={{version}}
 
-      - name: Ocb build args (single source: Makefile)
+      - name: Ocb build args from Makefile
         id: ocb
         run: |
           v=$(make -s print-OCB_VERSION)

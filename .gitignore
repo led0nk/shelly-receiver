@@ -2,3 +2,4 @@ dist/
 .tools/
 .env
 .null-ls_*
+.gencheck/

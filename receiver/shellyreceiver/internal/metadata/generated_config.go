@@ -682,6 +682,7 @@ func (rac *ResourceAttributeConfig) Unmarshal(parser *confmap.Conf) error {
 
 // ResourceAttributesConfig provides config for shelly resource attributes.
 type ResourceAttributesConfig struct {
+	ShellyDeviceAlias ResourceAttributeConfig `mapstructure:"shelly.device.alias"`
 	ShellyDeviceGen   ResourceAttributeConfig `mapstructure:"shelly.device.gen"`
 	ShellyDeviceID    ResourceAttributeConfig `mapstructure:"shelly.device.id"`
 	ShellyDeviceMac   ResourceAttributeConfig `mapstructure:"shelly.device.mac"`
@@ -690,6 +691,9 @@ type ResourceAttributesConfig struct {
 
 func DefaultResourceAttributesConfig() ResourceAttributesConfig {
 	return ResourceAttributesConfig{
+		ShellyDeviceAlias: ResourceAttributeConfig{
+			Enabled: true,
+		},
 		ShellyDeviceGen: ResourceAttributeConfig{
 			Enabled: true,
 		},

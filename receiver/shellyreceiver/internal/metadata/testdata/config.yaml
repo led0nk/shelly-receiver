@@ -40,6 +40,8 @@ all_set:
     shelly.wifi.rssi:
       enabled: true
   resource_attributes:
+    shelly.device.alias:
+      enabled: true
     shelly.device.gen:
       enabled: true
     shelly.device.id:
@@ -89,6 +91,8 @@ reaggregate_set:
     shelly.wifi.rssi:
       enabled: true
   resource_attributes:
+    shelly.device.alias:
+      enabled: true
     shelly.device.gen:
       enabled: true
     shelly.device.id:
@@ -138,6 +142,8 @@ none_set:
     shelly.wifi.rssi:
       enabled: false
   resource_attributes:
+    shelly.device.alias:
+      enabled: false
     shelly.device.gen:
       enabled: false
     shelly.device.id:
@@ -148,6 +154,10 @@ none_set:
       enabled: false
 filter_set_include:
   resource_attributes:
+    shelly.device.alias:
+      enabled: true
+      metrics_include:
+        - regexp: ".*"
     shelly.device.gen:
       enabled: true
       metrics_include:
@@ -166,6 +176,10 @@ filter_set_include:
         - regexp: ".*"
 filter_set_exclude:
   resource_attributes:
+    shelly.device.alias:
+      enabled: true
+      metrics_exclude:
+        - strict: "shelly.device.alias-val"
     shelly.device.gen:
       enabled: true
       metrics_exclude:

@@ -13,6 +13,7 @@ func TestResourceBuilder(t *testing.T) {
 		t.Run(tt, func(t *testing.T) {
 			cfg := loadResourceAttributesConfig(t, tt)
 			rb := NewResourceBuilder(cfg)
+			rb.SetShellyDeviceAlias("shelly.device.alias-val")
 			rb.SetShellyDeviceGen(17)
 			rb.SetShellyDeviceID("shelly.device.id-val")
 			rb.SetShellyDeviceMac("shelly.device.mac-val")
@@ -23,14 +24,19 @@ func TestResourceBuilder(t *testing.T) {
 
 			switch tt {
 			case "default":
-				assert.Equal(t, 4, res.Attributes().Len())
+				assert.Equal(t, 5, res.Attributes().Len())
 			case "all_set":
-				assert.Equal(t, 4, res.Attributes().Len())
+				assert.Equal(t, 5, res.Attributes().Len())
 			case "none_set":
 				assert.Equal(t, 0, res.Attributes().Len())
 				return
 			default:
 				assert.Failf(t, "unexpected test case: %s", tt)
+			}
+			shellyDeviceAliasAttrVal, ok := res.Attributes().Get("shelly.device.alias")
+			assert.True(t, ok)
+			if ok {
+				assert.Equal(t, "shelly.device.alias-val", shellyDeviceAliasAttrVal.Str())
 			}
 			shellyDeviceGenAttrVal, ok := res.Attributes().Get("shelly.device.gen")
 			assert.True(t, ok)

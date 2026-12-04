@@ -90,6 +90,7 @@ func TestMetricsBuilderConfig(t *testing.T) {
 					},
 				},
 				ResourceAttributes: ResourceAttributesConfig{
+					ShellyDeviceAlias: ResourceAttributeConfig{Enabled: true},
 					ShellyDeviceGen:   ResourceAttributeConfig{Enabled: true},
 					ShellyDeviceID:    ResourceAttributeConfig{Enabled: true},
 					ShellyDeviceMac:   ResourceAttributeConfig{Enabled: true},
@@ -165,6 +166,7 @@ func TestMetricsBuilderConfig(t *testing.T) {
 					},
 				},
 				ResourceAttributes: ResourceAttributesConfig{
+					ShellyDeviceAlias: ResourceAttributeConfig{Enabled: false},
 					ShellyDeviceGen:   ResourceAttributeConfig{Enabled: false},
 					ShellyDeviceID:    ResourceAttributeConfig{Enabled: false},
 					ShellyDeviceMac:   ResourceAttributeConfig{Enabled: false},
@@ -323,6 +325,7 @@ func TestResourceAttributesConfig(t *testing.T) {
 		{
 			name: "all_set",
 			want: ResourceAttributesConfig{
+				ShellyDeviceAlias: ResourceAttributeConfig{Enabled: true},
 				ShellyDeviceGen:   ResourceAttributeConfig{Enabled: true},
 				ShellyDeviceID:    ResourceAttributeConfig{Enabled: true},
 				ShellyDeviceMac:   ResourceAttributeConfig{Enabled: true},
@@ -332,6 +335,7 @@ func TestResourceAttributesConfig(t *testing.T) {
 		{
 			name: "none_set",
 			want: ResourceAttributesConfig{
+				ShellyDeviceAlias: ResourceAttributeConfig{Enabled: false},
 				ShellyDeviceGen:   ResourceAttributeConfig{Enabled: false},
 				ShellyDeviceID:    ResourceAttributeConfig{Enabled: false},
 				ShellyDeviceMac:   ResourceAttributeConfig{Enabled: false},

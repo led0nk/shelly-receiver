@@ -132,3 +132,24 @@ func TestScraperScrapeDeviceDown(t *testing.T) {
 	}
 	assert.True(t, foundUp, "shelly.device.up must be present with value 0")
 }
+
+func TestScraperAliasAttribute(t *testing.T) {
+	server := newMockDevice(t)
+	defer server.Close()
+
+	cfg := createDefaultConfig().(*Config)
+	device := &deviceConfig{}
+	device.Endpoint = server.URL
+	device.Alias = "wall_rack_mount"
+	cfg.Devices = []*deviceConfig{device}
+
+	scraper := newScraper(cfg, receivertest.NewNopSettings(metadata.Type))
+	require.NoError(t, scraper.start(t.Context(), componenttest.NewNopHost()))
+
+	actual, err := scraper.scrape(t.Context())
+	require.NoError(t, err)
+
+	aliasAttr, ok := actual.ResourceMetrics().At(0).Resource().Attributes().Get("shelly.device.alias")
+	assert.True(t, ok)
+	assert.Equal(t, "wall_rack_mount", aliasAttr.Str())
+}

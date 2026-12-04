@@ -39,13 +39,12 @@ lint: $(GOLANGCI)
 
 .PHONY: gencheck
 gencheck:
+	@rm -rf .gencheck
+	@cp -a receiver/shellyreceiver .gencheck
 	@go tool mdatagen receiver/shellyreceiver/metadata.yaml
-	@git diff --exit-code -- \
-		receiver/shellyreceiver/internal/metadata \
-		receiver/shellyreceiver/documentation.md \
-		receiver/shellyreceiver/config.schema.yaml \
-		receiver/shellyreceiver/generated_* > /dev/null \
+	@diff -ru .gencheck receiver/shellyreceiver > /dev/null \
 		|| { echo "generated code is stale: run make gencheck locally and commit the result"; exit 1; }
+	@rm -rf .gencheck
 
 ### print-%: print any make variable, e.g. make print-GOLANGCI_VERSION
 print-%:

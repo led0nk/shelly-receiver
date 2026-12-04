@@ -188,6 +188,7 @@ WiFi signal strength of the device.
 
 | Name | Description | Values | Enabled | Semantic Convention | Stability |
 | ---- | ----------- | ------ | ------- | ------------------- | --------- |
+| shelly.device.alias | Human-readable alias from the receiver config, e.g. "wall rack mount". | Any Str | true | - | Development |
 | shelly.device.gen | API generation of the device (2, 3, ...). | Any Int | true | - | Development |
 | shelly.device.id | Device ID reported by Shelly.GetDeviceInfo. | Any Str | true | - | Development |
 | shelly.device.mac | MAC address reported by Shelly.GetDeviceInfo. | Any Str | true | - | Development |

@@ -3,7 +3,6 @@ name: checks
 
 on:
   pull_request:
-  workflow_dispatch:
   push:
     branches: [main]
 

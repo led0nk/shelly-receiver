@@ -108,10 +108,10 @@ resourceMetrics:
                   attributes:
                     - key: shelly.component
                       value:
-                        stringValue: ""
+                        stringValue: input:0
                     - key: shelly.device.alias
                       value:
-                        stringValue: input:0
+                        stringValue: ""
                     - key: shelly.device.id
                       value:
                         stringValue: shelly1pmg3-28372f3966a4
@@ -126,10 +126,10 @@ resourceMetrics:
                   attributes:
                     - key: shelly.component
                       value:
-                        stringValue: ""
+                        stringValue: switch:0
                     - key: shelly.device.alias
                       value:
-                        stringValue: switch:0
+                        stringValue: ""
                     - key: shelly.device.id
                       value:
                         stringValue: shelly1pmg3-28372f3966a4
@@ -146,10 +146,10 @@ resourceMetrics:
                   attributes:
                     - key: shelly.component
                       value:
-                        stringValue: ""
+                        stringValue: switch:0
                     - key: shelly.device.alias
                       value:
-                        stringValue: switch:0
+                        stringValue: ""
                     - key: shelly.device.id
                       value:
                         stringValue: shelly1pmg3-28372f3966a4
@@ -166,10 +166,10 @@ resourceMetrics:
                   attributes:
                     - key: shelly.component
                       value:
-                        stringValue: ""
+                        stringValue: switch:0
                     - key: shelly.device.alias
                       value:
-                        stringValue: switch:0
+                        stringValue: ""
                     - key: shelly.device.id
                       value:
                         stringValue: shelly1pmg3-28372f3966a4
@@ -184,10 +184,10 @@ resourceMetrics:
                   attributes:
                     - key: shelly.component
                       value:
-                        stringValue: ""
+                        stringValue: switch:0
                     - key: shelly.device.alias
                       value:
-                        stringValue: switch:0
+                        stringValue: ""
                     - key: shelly.device.id
                       value:
                         stringValue: shelly1pmg3-28372f3966a4
@@ -202,10 +202,10 @@ resourceMetrics:
                   attributes:
                     - key: shelly.component
                       value:
-                        stringValue: ""
+                        stringValue: switch:0
                     - key: shelly.device.alias
                       value:
-                        stringValue: switch:0
+                        stringValue: ""
                     - key: shelly.device.id
                       value:
                         stringValue: shelly1pmg3-28372f3966a4
@@ -220,10 +220,10 @@ resourceMetrics:
                   attributes:
                     - key: shelly.component
                       value:
-                        stringValue: ""
+                        stringValue: switch:0
                     - key: shelly.device.alias
                       value:
-                        stringValue: switch:0
+                        stringValue: ""
                     - key: shelly.device.id
                       value:
                         stringValue: shelly1pmg3-28372f3966a4
@@ -238,10 +238,10 @@ resourceMetrics:
                   attributes:
                     - key: shelly.component
                       value:
-                        stringValue: ""
+                        stringValue: switch:0
                     - key: shelly.device.alias
                       value:
-                        stringValue: switch:0
+                        stringValue: ""
                     - key: shelly.device.id
                       value:
                         stringValue: shelly1pmg3-28372f3966a4
@@ -256,10 +256,10 @@ resourceMetrics:
                   attributes:
                     - key: shelly.component
                       value:
-                        stringValue: ""
+                        stringValue: switch:0
                     - key: shelly.device.alias
                       value:
-                        stringValue: switch:0
+                        stringValue: ""
                     - key: shelly.device.id
                       value:
                         stringValue: shelly1pmg3-28372f3966a4

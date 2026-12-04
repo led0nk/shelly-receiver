@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.opentelemetry.io/collector/component/componenttest"
+	"go.opentelemetry.io/collector/pdata/pmetric"
 	"go.opentelemetry.io/collector/receiver/receivertest"
 
 	"github.com/led0nk/shelly-receiver/receiver/shellyreceiver/internal/metadata"
@@ -75,4 +76,59 @@ func TestScraperScrape(t *testing.T) {
 		pmetrictest.IgnoreTimestamp(),
 		pmetrictest.IgnoreStartTimestamp(),
 	))
+}
+
+func TestScraperScrapeDeviceDown(t *testing.T) {
+	// device reachable, but the status endpoint is broken
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != getDeviceInfoURL {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		body, err := os.ReadFile(filepath.Join("testdata", "fixtures", "getdeviceinfo.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		w.WriteHeader(http.StatusOK)
+		if _, err := w.Write(body); err != nil {
+			t.Fatal(err)
+		}
+	}))
+	defer server.Close()
+
+	cfg := createDefaultConfig().(*Config)
+	device := &deviceConfig{}
+	device.Endpoint = server.URL
+	cfg.Devices = []*deviceConfig{device}
+
+	scraper := newScraper(cfg, receivertest.NewNopSettings(metadata.Type))
+	require.NoError(t, scraper.start(t.Context(), componenttest.NewNopHost()))
+
+	actual, err := scraper.scrape(t.Context())
+	require.Error(t, err)
+
+	require.Equal(t, 1, actual.ResourceMetrics().Len())
+
+	rm := actual.ResourceMetrics().At(0)
+	require.Equal(t, 1, rm.ScopeMetrics().Len())
+
+	foundUp := false
+	for i := 0; i < rm.ScopeMetrics().At(0).Metrics().Len(); i++ {
+		metric := rm.ScopeMetrics().At(0).Metrics().At(i)
+		switch metric.Name() {
+		case "shelly.device.up":
+			require.Equal(t, pmetric.MetricTypeGauge, metric.Type())
+			require.Equal(t, 1, metric.Gauge().DataPoints().Len())
+			assert.Equal(t, int64(0), metric.Gauge().DataPoints().At(0).IntValue())
+			foundUp = true
+		case "shelly.switch.power",
+			"shelly.switch.voltage",
+			"shelly.switch.current",
+			"shelly.switch.energy_total",
+			"shelly.input.state",
+			"shelly.wifi.rssi":
+			t.Errorf("metric %s must not be emitted for a down device", metric.Name())
+		}
+	}
+	assert.True(t, foundUp, "shelly.device.up must be present with value 0")
 }

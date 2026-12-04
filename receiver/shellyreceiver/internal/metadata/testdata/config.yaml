@@ -3,48 +3,48 @@ all_set:
   metrics:
     shelly.connected:
       enabled: true
-      attributes: ["shelly.interface"]
+      attributes: ["shelly.device.alias","shelly.device.id","shelly.interface"]
     shelly.device.ram_free:
       enabled: true
+      attributes: ["shelly.device.alias","shelly.device.id"]
     shelly.device.up:
       enabled: true
+      attributes: ["shelly.device.alias","shelly.device.id"]
     shelly.device.uptime:
       enabled: true
+      attributes: ["shelly.device.alias","shelly.device.id"]
     shelly.input.state:
       enabled: true
-      attributes: ["shelly.component"]
+      attributes: ["shelly.component","shelly.device.alias","shelly.device.id"]
     shelly.switch.current:
       enabled: true
-      attributes: ["shelly.component"]
+      attributes: ["shelly.component","shelly.device.alias","shelly.device.id"]
     shelly.switch.energy_returned_total:
       enabled: true
-      attributes: ["shelly.component"]
+      attributes: ["shelly.component","shelly.device.alias","shelly.device.id"]
     shelly.switch.energy_total:
       enabled: true
-      attributes: ["shelly.component"]
+      attributes: ["shelly.component","shelly.device.alias","shelly.device.id"]
     shelly.switch.frequency:
       enabled: true
-      attributes: ["shelly.component"]
+      attributes: ["shelly.component","shelly.device.alias","shelly.device.id"]
     shelly.switch.output:
       enabled: true
-      attributes: ["shelly.component"]
+      attributes: ["shelly.component","shelly.device.alias","shelly.device.id"]
     shelly.switch.power:
       enabled: true
-      attributes: ["shelly.component"]
+      attributes: ["shelly.component","shelly.device.alias","shelly.device.id"]
     shelly.switch.temperature:
       enabled: true
-      attributes: ["shelly.component"]
+      attributes: ["shelly.component","shelly.device.alias","shelly.device.id"]
     shelly.switch.voltage:
       enabled: true
-      attributes: ["shelly.component"]
+      attributes: ["shelly.component","shelly.device.alias","shelly.device.id"]
     shelly.wifi.rssi:
       enabled: true
+      attributes: ["shelly.device.alias","shelly.device.id"]
   resource_attributes:
-    shelly.device.alias:
-      enabled: true
     shelly.device.gen:
-      enabled: true
-    shelly.device.id:
       enabled: true
     shelly.device.mac:
       enabled: true
@@ -54,48 +54,48 @@ reaggregate_set:
   metrics:
     shelly.connected:
       enabled: true
-      attributes: []
+      attributes: ["shelly.device.id"]
     shelly.device.ram_free:
       enabled: true
+      attributes: ["shelly.device.id"]
     shelly.device.up:
       enabled: true
+      attributes: ["shelly.device.id"]
     shelly.device.uptime:
       enabled: true
+      attributes: ["shelly.device.id"]
     shelly.input.state:
       enabled: true
-      attributes: []
+      attributes: ["shelly.device.id"]
     shelly.switch.current:
       enabled: true
-      attributes: []
+      attributes: ["shelly.device.id"]
     shelly.switch.energy_returned_total:
       enabled: true
-      attributes: []
+      attributes: ["shelly.device.id"]
     shelly.switch.energy_total:
       enabled: true
-      attributes: []
+      attributes: ["shelly.device.id"]
     shelly.switch.frequency:
       enabled: true
-      attributes: []
+      attributes: ["shelly.device.id"]
     shelly.switch.output:
       enabled: true
-      attributes: []
+      attributes: ["shelly.device.id"]
     shelly.switch.power:
       enabled: true
-      attributes: []
+      attributes: ["shelly.device.id"]
     shelly.switch.temperature:
       enabled: true
-      attributes: []
+      attributes: ["shelly.device.id"]
     shelly.switch.voltage:
       enabled: true
-      attributes: []
+      attributes: ["shelly.device.id"]
     shelly.wifi.rssi:
       enabled: true
+      attributes: ["shelly.device.id"]
   resource_attributes:
-    shelly.device.alias:
-      enabled: true
     shelly.device.gen:
-      enabled: true
-    shelly.device.id:
       enabled: true
     shelly.device.mac:
       enabled: true
@@ -105,48 +105,48 @@ none_set:
   metrics:
     shelly.connected:
       enabled: false
-      attributes: ["shelly.interface"]
+      attributes: ["shelly.device.alias","shelly.device.id","shelly.interface"]
     shelly.device.ram_free:
       enabled: false
+      attributes: ["shelly.device.alias","shelly.device.id"]
     shelly.device.up:
       enabled: false
+      attributes: ["shelly.device.alias","shelly.device.id"]
     shelly.device.uptime:
       enabled: false
+      attributes: ["shelly.device.alias","shelly.device.id"]
     shelly.input.state:
       enabled: false
-      attributes: ["shelly.component"]
+      attributes: ["shelly.component","shelly.device.alias","shelly.device.id"]
     shelly.switch.current:
       enabled: false
-      attributes: ["shelly.component"]
+      attributes: ["shelly.component","shelly.device.alias","shelly.device.id"]
     shelly.switch.energy_returned_total:
       enabled: false
-      attributes: ["shelly.component"]
+      attributes: ["shelly.component","shelly.device.alias","shelly.device.id"]
     shelly.switch.energy_total:
       enabled: false
-      attributes: ["shelly.component"]
+      attributes: ["shelly.component","shelly.device.alias","shelly.device.id"]
     shelly.switch.frequency:
       enabled: false
-      attributes: ["shelly.component"]
+      attributes: ["shelly.component","shelly.device.alias","shelly.device.id"]
     shelly.switch.output:
       enabled: false
-      attributes: ["shelly.component"]
+      attributes: ["shelly.component","shelly.device.alias","shelly.device.id"]
     shelly.switch.power:
       enabled: false
-      attributes: ["shelly.component"]
+      attributes: ["shelly.component","shelly.device.alias","shelly.device.id"]
     shelly.switch.temperature:
       enabled: false
-      attributes: ["shelly.component"]
+      attributes: ["shelly.component","shelly.device.alias","shelly.device.id"]
     shelly.switch.voltage:
       enabled: false
-      attributes: ["shelly.component"]
+      attributes: ["shelly.component","shelly.device.alias","shelly.device.id"]
     shelly.wifi.rssi:
       enabled: false
+      attributes: ["shelly.device.alias","shelly.device.id"]
   resource_attributes:
-    shelly.device.alias:
-      enabled: false
     shelly.device.gen:
-      enabled: false
-    shelly.device.id:
       enabled: false
     shelly.device.mac:
       enabled: false
@@ -154,15 +154,7 @@ none_set:
       enabled: false
 filter_set_include:
   resource_attributes:
-    shelly.device.alias:
-      enabled: true
-      metrics_include:
-        - regexp: ".*"
     shelly.device.gen:
-      enabled: true
-      metrics_include:
-        - regexp: ".*"
-    shelly.device.id:
       enabled: true
       metrics_include:
         - regexp: ".*"
@@ -176,18 +168,10 @@ filter_set_include:
         - regexp: ".*"
 filter_set_exclude:
   resource_attributes:
-    shelly.device.alias:
-      enabled: true
-      metrics_exclude:
-        - strict: "shelly.device.alias-val"
     shelly.device.gen:
       enabled: true
       metrics_exclude:
         - regexp: ".*"
-    shelly.device.id:
-      enabled: true
-      metrics_exclude:
-        - strict: "shelly.device.id-val"
     shelly.device.mac:
       enabled: true
       metrics_exclude:

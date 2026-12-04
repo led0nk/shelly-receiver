@@ -68,6 +68,9 @@ func TestMetricsBuilder(t *testing.T) {
 			mb := NewMetricsBuilder(loadMetricsBuilderConfig(t, tt.name), settings, WithStartTime(start))
 			aggMap := make(map[string]string) // contains the aggregation strategies for each metric name
 			aggMap["shelly.connected"] = mb.metricShellyConnected.config.AggregationStrategy
+			aggMap["shelly.device.ram_free"] = mb.metricShellyDeviceRAMFree.config.AggregationStrategy
+			aggMap["shelly.device.up"] = mb.metricShellyDeviceUp.config.AggregationStrategy
+			aggMap["shelly.device.uptime"] = mb.metricShellyDeviceUptime.config.AggregationStrategy
 			aggMap["shelly.input.state"] = mb.metricShellyInputState.config.AggregationStrategy
 			aggMap["shelly.switch.current"] = mb.metricShellySwitchCurrent.config.AggregationStrategy
 			aggMap["shelly.switch.energy_returned_total"] = mb.metricShellySwitchEnergyReturnedTotal.config.AggregationStrategy
@@ -77,6 +80,7 @@ func TestMetricsBuilder(t *testing.T) {
 			aggMap["shelly.switch.power"] = mb.metricShellySwitchPower.config.AggregationStrategy
 			aggMap["shelly.switch.temperature"] = mb.metricShellySwitchTemperature.config.AggregationStrategy
 			aggMap["shelly.switch.voltage"] = mb.metricShellySwitchVoltage.config.AggregationStrategy
+			aggMap["shelly.wifi.rssi"] = mb.metricShellyWifiRssi.config.AggregationStrategy
 
 			expectedWarnings := 0
 			if tt.metricsSet != testDataSetReag {
@@ -87,117 +91,142 @@ func TestMetricsBuilder(t *testing.T) {
 			allMetricsCount := 0
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordShellyConnectedDataPoint(ts, 1, "shelly.interface-val")
+			mb.RecordShellyConnectedDataPoint(ts, 1, "shelly.device.alias-val", "shelly.device.id-val", "shelly.interface-val")
 			if tt.name == "reaggregate_set" {
-				mb.RecordShellyConnectedDataPoint(ts, 3, "shelly.interface-val-2")
+				mb.RecordShellyConnectedDataPoint(ts, 3, "shelly.device.alias-val-2", "shelly.device.id-val", "shelly.interface-val-2")
 				// a different timestamp is a different key: must not merge with the above.
-				mb.RecordShellyConnectedDataPoint(ts+1, 3, "shelly.interface-val-2")
+				mb.RecordShellyConnectedDataPoint(ts+1, 3, "shelly.device.alias-val-2", "shelly.device.id-val", "shelly.interface-val-2")
 				assert.Equal(t, 2, mb.metricShellyConnected.data.Gauge().DataPoints().Len())
 			}
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordShellyDeviceRAMFreeDataPoint(ts, 1)
-			defaultMetricsCount++
-			allMetricsCount++
-			mb.RecordShellyDeviceUpDataPoint(ts, 1)
-			defaultMetricsCount++
-			allMetricsCount++
-			mb.RecordShellyDeviceUptimeDataPoint(ts, 1)
-			defaultMetricsCount++
-			allMetricsCount++
-			mb.RecordShellyInputStateDataPoint(ts, 1, "shelly.component-val")
+			mb.RecordShellyDeviceRAMFreeDataPoint(ts, 1, "shelly.device.alias-val", "shelly.device.id-val")
 			if tt.name == "reaggregate_set" {
-				mb.RecordShellyInputStateDataPoint(ts, 3, "shelly.component-val-2")
+				mb.RecordShellyDeviceRAMFreeDataPoint(ts, 3, "shelly.device.alias-val-2", "shelly.device.id-val")
 				// a different timestamp is a different key: must not merge with the above.
-				mb.RecordShellyInputStateDataPoint(ts+1, 3, "shelly.component-val-2")
+				mb.RecordShellyDeviceRAMFreeDataPoint(ts+1, 3, "shelly.device.alias-val-2", "shelly.device.id-val")
+				assert.Equal(t, 2, mb.metricShellyDeviceRAMFree.data.Gauge().DataPoints().Len())
+			}
+			defaultMetricsCount++
+			allMetricsCount++
+			mb.RecordShellyDeviceUpDataPoint(ts, 1, "shelly.device.alias-val", "shelly.device.id-val")
+			if tt.name == "reaggregate_set" {
+				mb.RecordShellyDeviceUpDataPoint(ts, 3, "shelly.device.alias-val-2", "shelly.device.id-val")
+				// a different timestamp is a different key: must not merge with the above.
+				mb.RecordShellyDeviceUpDataPoint(ts+1, 3, "shelly.device.alias-val-2", "shelly.device.id-val")
+				assert.Equal(t, 2, mb.metricShellyDeviceUp.data.Gauge().DataPoints().Len())
+			}
+			defaultMetricsCount++
+			allMetricsCount++
+			mb.RecordShellyDeviceUptimeDataPoint(ts, 1, "shelly.device.alias-val", "shelly.device.id-val")
+			if tt.name == "reaggregate_set" {
+				mb.RecordShellyDeviceUptimeDataPoint(ts, 3, "shelly.device.alias-val-2", "shelly.device.id-val")
+				// a different timestamp is a different key: must not merge with the above.
+				mb.RecordShellyDeviceUptimeDataPoint(ts+1, 3, "shelly.device.alias-val-2", "shelly.device.id-val")
+				assert.Equal(t, 2, mb.metricShellyDeviceUptime.data.Gauge().DataPoints().Len())
+			}
+			defaultMetricsCount++
+			allMetricsCount++
+			mb.RecordShellyInputStateDataPoint(ts, 1, "shelly.component-val", "shelly.device.alias-val", "shelly.device.id-val")
+			if tt.name == "reaggregate_set" {
+				mb.RecordShellyInputStateDataPoint(ts, 3, "shelly.component-val-2", "shelly.device.alias-val-2", "shelly.device.id-val")
+				// a different timestamp is a different key: must not merge with the above.
+				mb.RecordShellyInputStateDataPoint(ts+1, 3, "shelly.component-val-2", "shelly.device.alias-val-2", "shelly.device.id-val")
 				assert.Equal(t, 2, mb.metricShellyInputState.data.Gauge().DataPoints().Len())
 			}
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordShellySwitchCurrentDataPoint(ts, 1, "shelly.component-val")
+			mb.RecordShellySwitchCurrentDataPoint(ts, 1, "shelly.component-val", "shelly.device.alias-val", "shelly.device.id-val")
 			if tt.name == "reaggregate_set" {
-				mb.RecordShellySwitchCurrentDataPoint(ts, 3, "shelly.component-val-2")
+				mb.RecordShellySwitchCurrentDataPoint(ts, 3, "shelly.component-val-2", "shelly.device.alias-val-2", "shelly.device.id-val")
 				// a different timestamp is a different key: must not merge with the above.
-				mb.RecordShellySwitchCurrentDataPoint(ts+1, 3, "shelly.component-val-2")
+				mb.RecordShellySwitchCurrentDataPoint(ts+1, 3, "shelly.component-val-2", "shelly.device.alias-val-2", "shelly.device.id-val")
 				assert.Equal(t, 2, mb.metricShellySwitchCurrent.data.Gauge().DataPoints().Len())
 			}
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordShellySwitchEnergyReturnedTotalDataPoint(ts, 1, "shelly.component-val")
+			mb.RecordShellySwitchEnergyReturnedTotalDataPoint(ts, 1, "shelly.component-val", "shelly.device.alias-val", "shelly.device.id-val")
 			if tt.name == "reaggregate_set" {
-				mb.RecordShellySwitchEnergyReturnedTotalDataPoint(ts, 3, "shelly.component-val-2")
+				mb.RecordShellySwitchEnergyReturnedTotalDataPoint(ts, 3, "shelly.component-val-2", "shelly.device.alias-val-2", "shelly.device.id-val")
 				// a different timestamp is a different key: must not merge with the above.
-				mb.RecordShellySwitchEnergyReturnedTotalDataPoint(ts+1, 3, "shelly.component-val-2")
+				mb.RecordShellySwitchEnergyReturnedTotalDataPoint(ts+1, 3, "shelly.component-val-2", "shelly.device.alias-val-2", "shelly.device.id-val")
 				assert.Equal(t, 2, mb.metricShellySwitchEnergyReturnedTotal.data.Sum().DataPoints().Len())
 			}
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordShellySwitchEnergyTotalDataPoint(ts, 1, "shelly.component-val")
+			mb.RecordShellySwitchEnergyTotalDataPoint(ts, 1, "shelly.component-val", "shelly.device.alias-val", "shelly.device.id-val")
 			if tt.name == "reaggregate_set" {
-				mb.RecordShellySwitchEnergyTotalDataPoint(ts, 3, "shelly.component-val-2")
+				mb.RecordShellySwitchEnergyTotalDataPoint(ts, 3, "shelly.component-val-2", "shelly.device.alias-val-2", "shelly.device.id-val")
 				// a different timestamp is a different key: must not merge with the above.
-				mb.RecordShellySwitchEnergyTotalDataPoint(ts+1, 3, "shelly.component-val-2")
+				mb.RecordShellySwitchEnergyTotalDataPoint(ts+1, 3, "shelly.component-val-2", "shelly.device.alias-val-2", "shelly.device.id-val")
 				assert.Equal(t, 2, mb.metricShellySwitchEnergyTotal.data.Sum().DataPoints().Len())
 			}
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordShellySwitchFrequencyDataPoint(ts, 1, "shelly.component-val")
+			mb.RecordShellySwitchFrequencyDataPoint(ts, 1, "shelly.component-val", "shelly.device.alias-val", "shelly.device.id-val")
 			if tt.name == "reaggregate_set" {
-				mb.RecordShellySwitchFrequencyDataPoint(ts, 3, "shelly.component-val-2")
+				mb.RecordShellySwitchFrequencyDataPoint(ts, 3, "shelly.component-val-2", "shelly.device.alias-val-2", "shelly.device.id-val")
 				// a different timestamp is a different key: must not merge with the above.
-				mb.RecordShellySwitchFrequencyDataPoint(ts+1, 3, "shelly.component-val-2")
+				mb.RecordShellySwitchFrequencyDataPoint(ts+1, 3, "shelly.component-val-2", "shelly.device.alias-val-2", "shelly.device.id-val")
 				assert.Equal(t, 2, mb.metricShellySwitchFrequency.data.Gauge().DataPoints().Len())
 			}
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordShellySwitchOutputDataPoint(ts, 1, "shelly.component-val")
+			mb.RecordShellySwitchOutputDataPoint(ts, 1, "shelly.component-val", "shelly.device.alias-val", "shelly.device.id-val")
 			if tt.name == "reaggregate_set" {
-				mb.RecordShellySwitchOutputDataPoint(ts, 3, "shelly.component-val-2")
+				mb.RecordShellySwitchOutputDataPoint(ts, 3, "shelly.component-val-2", "shelly.device.alias-val-2", "shelly.device.id-val")
 				// a different timestamp is a different key: must not merge with the above.
-				mb.RecordShellySwitchOutputDataPoint(ts+1, 3, "shelly.component-val-2")
+				mb.RecordShellySwitchOutputDataPoint(ts+1, 3, "shelly.component-val-2", "shelly.device.alias-val-2", "shelly.device.id-val")
 				assert.Equal(t, 2, mb.metricShellySwitchOutput.data.Gauge().DataPoints().Len())
 			}
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordShellySwitchPowerDataPoint(ts, 1, "shelly.component-val")
+			mb.RecordShellySwitchPowerDataPoint(ts, 1, "shelly.component-val", "shelly.device.alias-val", "shelly.device.id-val")
 			if tt.name == "reaggregate_set" {
-				mb.RecordShellySwitchPowerDataPoint(ts, 3, "shelly.component-val-2")
+				mb.RecordShellySwitchPowerDataPoint(ts, 3, "shelly.component-val-2", "shelly.device.alias-val-2", "shelly.device.id-val")
 				// a different timestamp is a different key: must not merge with the above.
-				mb.RecordShellySwitchPowerDataPoint(ts+1, 3, "shelly.component-val-2")
+				mb.RecordShellySwitchPowerDataPoint(ts+1, 3, "shelly.component-val-2", "shelly.device.alias-val-2", "shelly.device.id-val")
 				assert.Equal(t, 2, mb.metricShellySwitchPower.data.Gauge().DataPoints().Len())
 			}
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordShellySwitchTemperatureDataPoint(ts, 1, "shelly.component-val")
+			mb.RecordShellySwitchTemperatureDataPoint(ts, 1, "shelly.component-val", "shelly.device.alias-val", "shelly.device.id-val")
 			if tt.name == "reaggregate_set" {
-				mb.RecordShellySwitchTemperatureDataPoint(ts, 3, "shelly.component-val-2")
+				mb.RecordShellySwitchTemperatureDataPoint(ts, 3, "shelly.component-val-2", "shelly.device.alias-val-2", "shelly.device.id-val")
 				// a different timestamp is a different key: must not merge with the above.
-				mb.RecordShellySwitchTemperatureDataPoint(ts+1, 3, "shelly.component-val-2")
+				mb.RecordShellySwitchTemperatureDataPoint(ts+1, 3, "shelly.component-val-2", "shelly.device.alias-val-2", "shelly.device.id-val")
 				assert.Equal(t, 2, mb.metricShellySwitchTemperature.data.Gauge().DataPoints().Len())
 			}
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordShellySwitchVoltageDataPoint(ts, 1, "shelly.component-val")
+			mb.RecordShellySwitchVoltageDataPoint(ts, 1, "shelly.component-val", "shelly.device.alias-val", "shelly.device.id-val")
 			if tt.name == "reaggregate_set" {
-				mb.RecordShellySwitchVoltageDataPoint(ts, 3, "shelly.component-val-2")
+				mb.RecordShellySwitchVoltageDataPoint(ts, 3, "shelly.component-val-2", "shelly.device.alias-val-2", "shelly.device.id-val")
 				// a different timestamp is a different key: must not merge with the above.
-				mb.RecordShellySwitchVoltageDataPoint(ts+1, 3, "shelly.component-val-2")
+				mb.RecordShellySwitchVoltageDataPoint(ts+1, 3, "shelly.component-val-2", "shelly.device.alias-val-2", "shelly.device.id-val")
 				assert.Equal(t, 2, mb.metricShellySwitchVoltage.data.Gauge().DataPoints().Len())
 			}
 			defaultMetricsCount++
 			allMetricsCount++
-			mb.RecordShellyWifiRssiDataPoint(ts, 1)
+			mb.RecordShellyWifiRssiDataPoint(ts, 1, "shelly.device.alias-val", "shelly.device.id-val")
+			if tt.name == "reaggregate_set" {
+				mb.RecordShellyWifiRssiDataPoint(ts, 3, "shelly.device.alias-val-2", "shelly.device.id-val")
+				// a different timestamp is a different key: must not merge with the above.
+				mb.RecordShellyWifiRssiDataPoint(ts+1, 3, "shelly.device.alias-val-2", "shelly.device.id-val")
+				assert.Equal(t, 2, mb.metricShellyWifiRssi.data.Gauge().DataPoints().Len())
+			}
 
 			rb := mb.NewResourceBuilder()
-			rb.SetShellyDeviceAlias("shelly.device.alias-val")
 			rb.SetShellyDeviceGen(17)
-			rb.SetShellyDeviceID("shelly.device.id-val")
 			rb.SetShellyDeviceMac("shelly.device.mac-val")
 			rb.SetShellyDeviceModel("shelly.device.model-val")
 			res := rb.Emit()
 			metrics := mb.Emit(WithResource(res))
 			if tt.name == "reaggregate_set" {
 				assert.Empty(t, mb.metricShellyConnected.aggDataPoints)
+				assert.Empty(t, mb.metricShellyDeviceRAMFree.aggDataPoints)
+				assert.Empty(t, mb.metricShellyDeviceUp.aggDataPoints)
+				assert.Empty(t, mb.metricShellyDeviceUptime.aggDataPoints)
 				assert.Empty(t, mb.metricShellyInputState.aggDataPoints)
 				assert.Empty(t, mb.metricShellySwitchCurrent.aggDataPoints)
 				assert.Empty(t, mb.metricShellySwitchEnergyReturnedTotal.aggDataPoints)
@@ -207,6 +236,7 @@ func TestMetricsBuilder(t *testing.T) {
 				assert.Empty(t, mb.metricShellySwitchPower.aggDataPoints)
 				assert.Empty(t, mb.metricShellySwitchTemperature.aggDataPoints)
 				assert.Empty(t, mb.metricShellySwitchVoltage.aggDataPoints)
+				assert.Empty(t, mb.metricShellyWifiRssi.aggDataPoints)
 			}
 
 			if tt.expectEmpty {
@@ -247,6 +277,12 @@ func TestMetricsBuilder(t *testing.T) {
 						assert.Equal(t, ts, dp.Timestamp())
 						assert.Equal(t, pmetric.NumberDataPointValueTypeInt, dp.ValueType())
 						assert.Equal(t, int64(1), dp.IntValue())
+						shellyDeviceAliasAttrVal, ok := dp.Attributes().Get("shelly.device.alias")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.alias-val", shellyDeviceAliasAttrVal.Str())
+						shellyDeviceIDAttrVal, ok := dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.id-val", shellyDeviceIDAttrVal.Str())
 						shellyInterfaceAttrVal, ok := dp.Attributes().Get("shelly.interface")
 						assert.True(t, ok)
 						assert.Equal(t, "shelly.interface-val", shellyInterfaceAttrVal.Str())
@@ -273,45 +309,154 @@ func TestMetricsBuilder(t *testing.T) {
 						case "max":
 							assert.Equal(t, int64(3), dp.IntValue())
 						}
-						_, ok := dp.Attributes().Get("shelly.interface")
+						_, ok := dp.Attributes().Get("shelly.device.alias")
+						assert.False(t, ok)
+						_, ok = dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
+						_, ok = dp.Attributes().Get("shelly.interface")
 						assert.False(t, ok)
 					}
 				case "shelly.device.ram_free":
-					assert.False(t, validatedMetrics["shelly.device.ram_free"], "Found a duplicate in the metrics slice: shelly.device.ram_free")
-					validatedMetrics["shelly.device.ram_free"] = true
-					assert.Equal(t, pmetric.MetricTypeGauge, mi.Type())
-					assert.Equal(t, 1, mi.Gauge().DataPoints().Len())
-					assert.Equal(t, "Free heap memory of the device.", mi.Description())
-					assert.Equal(t, "By", mi.Unit())
-					dp := mi.Gauge().DataPoints().At(0)
-					assert.Equal(t, start, dp.StartTimestamp())
-					assert.Equal(t, ts, dp.Timestamp())
-					assert.Equal(t, pmetric.NumberDataPointValueTypeInt, dp.ValueType())
-					assert.Equal(t, int64(1), dp.IntValue())
+					if tt.name != "reaggregate_set" {
+						assert.False(t, validatedMetrics["shelly.device.ram_free"], "Found a duplicate in the metrics slice: shelly.device.ram_free")
+						validatedMetrics["shelly.device.ram_free"] = true
+						assert.Equal(t, pmetric.MetricTypeGauge, mi.Type())
+						assert.Equal(t, 1, mi.Gauge().DataPoints().Len())
+						assert.Equal(t, "Free heap memory of the device.", mi.Description())
+						assert.Equal(t, "By", mi.Unit())
+						dp := mi.Gauge().DataPoints().At(0)
+						assert.Equal(t, start, dp.StartTimestamp())
+						assert.Equal(t, ts, dp.Timestamp())
+						assert.Equal(t, pmetric.NumberDataPointValueTypeInt, dp.ValueType())
+						assert.Equal(t, int64(1), dp.IntValue())
+						shellyDeviceAliasAttrVal, ok := dp.Attributes().Get("shelly.device.alias")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.alias-val", shellyDeviceAliasAttrVal.Str())
+						shellyDeviceIDAttrVal, ok := dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.id-val", shellyDeviceIDAttrVal.Str())
+					} else {
+						assert.False(t, validatedMetrics["shelly.device.ram_free"], "Found a duplicate in the metrics slice: shelly.device.ram_free")
+						validatedMetrics["shelly.device.ram_free"] = true
+						assert.Equal(t, pmetric.MetricTypeGauge, mi.Type())
+						// 2 points: the merged one above, plus one with a different timestamp that must not have merged with it.
+						assert.Equal(t, 2, mi.Gauge().DataPoints().Len())
+						assert.Equal(t, ts+1, mi.Gauge().DataPoints().At(1).Timestamp())
+						assert.Equal(t, "Free heap memory of the device.", mi.Description())
+						assert.Equal(t, "By", mi.Unit())
+						dp := mi.Gauge().DataPoints().At(0)
+						assert.Equal(t, start, dp.StartTimestamp())
+						assert.Equal(t, ts, dp.Timestamp())
+						assert.Equal(t, pmetric.NumberDataPointValueTypeInt, dp.ValueType())
+						switch aggMap["shelly.device.ram_free"] {
+						case "sum":
+							assert.Equal(t, int64(4), dp.IntValue())
+						case "avg":
+							assert.Equal(t, int64(2), dp.IntValue())
+						case "min":
+							assert.Equal(t, int64(1), dp.IntValue())
+						case "max":
+							assert.Equal(t, int64(3), dp.IntValue())
+						}
+						_, ok := dp.Attributes().Get("shelly.device.alias")
+						assert.False(t, ok)
+						_, ok = dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
+					}
 				case "shelly.device.up":
-					assert.False(t, validatedMetrics["shelly.device.up"], "Found a duplicate in the metrics slice: shelly.device.up")
-					validatedMetrics["shelly.device.up"] = true
-					assert.Equal(t, pmetric.MetricTypeGauge, mi.Type())
-					assert.Equal(t, 1, mi.Gauge().DataPoints().Len())
-					assert.Equal(t, "1 if the last scrape of this device succeeded, otherwise 0.", mi.Description())
-					assert.Equal(t, "1", mi.Unit())
-					dp := mi.Gauge().DataPoints().At(0)
-					assert.Equal(t, start, dp.StartTimestamp())
-					assert.Equal(t, ts, dp.Timestamp())
-					assert.Equal(t, pmetric.NumberDataPointValueTypeInt, dp.ValueType())
-					assert.Equal(t, int64(1), dp.IntValue())
+					if tt.name != "reaggregate_set" {
+						assert.False(t, validatedMetrics["shelly.device.up"], "Found a duplicate in the metrics slice: shelly.device.up")
+						validatedMetrics["shelly.device.up"] = true
+						assert.Equal(t, pmetric.MetricTypeGauge, mi.Type())
+						assert.Equal(t, 1, mi.Gauge().DataPoints().Len())
+						assert.Equal(t, "1 if the last scrape of this device succeeded, otherwise 0.", mi.Description())
+						assert.Equal(t, "1", mi.Unit())
+						dp := mi.Gauge().DataPoints().At(0)
+						assert.Equal(t, start, dp.StartTimestamp())
+						assert.Equal(t, ts, dp.Timestamp())
+						assert.Equal(t, pmetric.NumberDataPointValueTypeInt, dp.ValueType())
+						assert.Equal(t, int64(1), dp.IntValue())
+						shellyDeviceAliasAttrVal, ok := dp.Attributes().Get("shelly.device.alias")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.alias-val", shellyDeviceAliasAttrVal.Str())
+						shellyDeviceIDAttrVal, ok := dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.id-val", shellyDeviceIDAttrVal.Str())
+					} else {
+						assert.False(t, validatedMetrics["shelly.device.up"], "Found a duplicate in the metrics slice: shelly.device.up")
+						validatedMetrics["shelly.device.up"] = true
+						assert.Equal(t, pmetric.MetricTypeGauge, mi.Type())
+						// 2 points: the merged one above, plus one with a different timestamp that must not have merged with it.
+						assert.Equal(t, 2, mi.Gauge().DataPoints().Len())
+						assert.Equal(t, ts+1, mi.Gauge().DataPoints().At(1).Timestamp())
+						assert.Equal(t, "1 if the last scrape of this device succeeded, otherwise 0.", mi.Description())
+						assert.Equal(t, "1", mi.Unit())
+						dp := mi.Gauge().DataPoints().At(0)
+						assert.Equal(t, start, dp.StartTimestamp())
+						assert.Equal(t, ts, dp.Timestamp())
+						assert.Equal(t, pmetric.NumberDataPointValueTypeInt, dp.ValueType())
+						switch aggMap["shelly.device.up"] {
+						case "sum":
+							assert.Equal(t, int64(4), dp.IntValue())
+						case "avg":
+							assert.Equal(t, int64(2), dp.IntValue())
+						case "min":
+							assert.Equal(t, int64(1), dp.IntValue())
+						case "max":
+							assert.Equal(t, int64(3), dp.IntValue())
+						}
+						_, ok := dp.Attributes().Get("shelly.device.alias")
+						assert.False(t, ok)
+						_, ok = dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
+					}
 				case "shelly.device.uptime":
-					assert.False(t, validatedMetrics["shelly.device.uptime"], "Found a duplicate in the metrics slice: shelly.device.uptime")
-					validatedMetrics["shelly.device.uptime"] = true
-					assert.Equal(t, pmetric.MetricTypeGauge, mi.Type())
-					assert.Equal(t, 1, mi.Gauge().DataPoints().Len())
-					assert.Equal(t, "Uptime of the device.", mi.Description())
-					assert.Equal(t, "s", mi.Unit())
-					dp := mi.Gauge().DataPoints().At(0)
-					assert.Equal(t, start, dp.StartTimestamp())
-					assert.Equal(t, ts, dp.Timestamp())
-					assert.Equal(t, pmetric.NumberDataPointValueTypeInt, dp.ValueType())
-					assert.Equal(t, int64(1), dp.IntValue())
+					if tt.name != "reaggregate_set" {
+						assert.False(t, validatedMetrics["shelly.device.uptime"], "Found a duplicate in the metrics slice: shelly.device.uptime")
+						validatedMetrics["shelly.device.uptime"] = true
+						assert.Equal(t, pmetric.MetricTypeGauge, mi.Type())
+						assert.Equal(t, 1, mi.Gauge().DataPoints().Len())
+						assert.Equal(t, "Uptime of the device.", mi.Description())
+						assert.Equal(t, "s", mi.Unit())
+						dp := mi.Gauge().DataPoints().At(0)
+						assert.Equal(t, start, dp.StartTimestamp())
+						assert.Equal(t, ts, dp.Timestamp())
+						assert.Equal(t, pmetric.NumberDataPointValueTypeInt, dp.ValueType())
+						assert.Equal(t, int64(1), dp.IntValue())
+						shellyDeviceAliasAttrVal, ok := dp.Attributes().Get("shelly.device.alias")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.alias-val", shellyDeviceAliasAttrVal.Str())
+						shellyDeviceIDAttrVal, ok := dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.id-val", shellyDeviceIDAttrVal.Str())
+					} else {
+						assert.False(t, validatedMetrics["shelly.device.uptime"], "Found a duplicate in the metrics slice: shelly.device.uptime")
+						validatedMetrics["shelly.device.uptime"] = true
+						assert.Equal(t, pmetric.MetricTypeGauge, mi.Type())
+						// 2 points: the merged one above, plus one with a different timestamp that must not have merged with it.
+						assert.Equal(t, 2, mi.Gauge().DataPoints().Len())
+						assert.Equal(t, ts+1, mi.Gauge().DataPoints().At(1).Timestamp())
+						assert.Equal(t, "Uptime of the device.", mi.Description())
+						assert.Equal(t, "s", mi.Unit())
+						dp := mi.Gauge().DataPoints().At(0)
+						assert.Equal(t, start, dp.StartTimestamp())
+						assert.Equal(t, ts, dp.Timestamp())
+						assert.Equal(t, pmetric.NumberDataPointValueTypeInt, dp.ValueType())
+						switch aggMap["shelly.device.uptime"] {
+						case "sum":
+							assert.Equal(t, int64(4), dp.IntValue())
+						case "avg":
+							assert.Equal(t, int64(2), dp.IntValue())
+						case "min":
+							assert.Equal(t, int64(1), dp.IntValue())
+						case "max":
+							assert.Equal(t, int64(3), dp.IntValue())
+						}
+						_, ok := dp.Attributes().Get("shelly.device.alias")
+						assert.False(t, ok)
+						_, ok = dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
+					}
 				case "shelly.input.state":
 					if tt.name != "reaggregate_set" {
 						assert.False(t, validatedMetrics["shelly.input.state"], "Found a duplicate in the metrics slice: shelly.input.state")
@@ -328,6 +473,12 @@ func TestMetricsBuilder(t *testing.T) {
 						shellyComponentAttrVal, ok := dp.Attributes().Get("shelly.component")
 						assert.True(t, ok)
 						assert.Equal(t, "shelly.component-val", shellyComponentAttrVal.Str())
+						shellyDeviceAliasAttrVal, ok := dp.Attributes().Get("shelly.device.alias")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.alias-val", shellyDeviceAliasAttrVal.Str())
+						shellyDeviceIDAttrVal, ok := dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.id-val", shellyDeviceIDAttrVal.Str())
 					} else {
 						assert.False(t, validatedMetrics["shelly.input.state"], "Found a duplicate in the metrics slice: shelly.input.state")
 						validatedMetrics["shelly.input.state"] = true
@@ -353,6 +504,10 @@ func TestMetricsBuilder(t *testing.T) {
 						}
 						_, ok := dp.Attributes().Get("shelly.component")
 						assert.False(t, ok)
+						_, ok = dp.Attributes().Get("shelly.device.alias")
+						assert.False(t, ok)
+						_, ok = dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
 					}
 				case "shelly.switch.current":
 					if tt.name != "reaggregate_set" {
@@ -370,6 +525,12 @@ func TestMetricsBuilder(t *testing.T) {
 						shellyComponentAttrVal, ok := dp.Attributes().Get("shelly.component")
 						assert.True(t, ok)
 						assert.Equal(t, "shelly.component-val", shellyComponentAttrVal.Str())
+						shellyDeviceAliasAttrVal, ok := dp.Attributes().Get("shelly.device.alias")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.alias-val", shellyDeviceAliasAttrVal.Str())
+						shellyDeviceIDAttrVal, ok := dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.id-val", shellyDeviceIDAttrVal.Str())
 					} else {
 						assert.False(t, validatedMetrics["shelly.switch.current"], "Found a duplicate in the metrics slice: shelly.switch.current")
 						validatedMetrics["shelly.switch.current"] = true
@@ -395,6 +556,10 @@ func TestMetricsBuilder(t *testing.T) {
 						}
 						_, ok := dp.Attributes().Get("shelly.component")
 						assert.False(t, ok)
+						_, ok = dp.Attributes().Get("shelly.device.alias")
+						assert.False(t, ok)
+						_, ok = dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
 					}
 				case "shelly.switch.energy_returned_total":
 					if tt.name != "reaggregate_set" {
@@ -414,6 +579,12 @@ func TestMetricsBuilder(t *testing.T) {
 						shellyComponentAttrVal, ok := dp.Attributes().Get("shelly.component")
 						assert.True(t, ok)
 						assert.Equal(t, "shelly.component-val", shellyComponentAttrVal.Str())
+						shellyDeviceAliasAttrVal, ok := dp.Attributes().Get("shelly.device.alias")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.alias-val", shellyDeviceAliasAttrVal.Str())
+						shellyDeviceIDAttrVal, ok := dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.id-val", shellyDeviceIDAttrVal.Str())
 					} else {
 						assert.False(t, validatedMetrics["shelly.switch.energy_returned_total"], "Found a duplicate in the metrics slice: shelly.switch.energy_returned_total")
 						validatedMetrics["shelly.switch.energy_returned_total"] = true
@@ -441,6 +612,10 @@ func TestMetricsBuilder(t *testing.T) {
 						}
 						_, ok := dp.Attributes().Get("shelly.component")
 						assert.False(t, ok)
+						_, ok = dp.Attributes().Get("shelly.device.alias")
+						assert.False(t, ok)
+						_, ok = dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
 					}
 				case "shelly.switch.energy_total":
 					if tt.name != "reaggregate_set" {
@@ -460,6 +635,12 @@ func TestMetricsBuilder(t *testing.T) {
 						shellyComponentAttrVal, ok := dp.Attributes().Get("shelly.component")
 						assert.True(t, ok)
 						assert.Equal(t, "shelly.component-val", shellyComponentAttrVal.Str())
+						shellyDeviceAliasAttrVal, ok := dp.Attributes().Get("shelly.device.alias")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.alias-val", shellyDeviceAliasAttrVal.Str())
+						shellyDeviceIDAttrVal, ok := dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.id-val", shellyDeviceIDAttrVal.Str())
 					} else {
 						assert.False(t, validatedMetrics["shelly.switch.energy_total"], "Found a duplicate in the metrics slice: shelly.switch.energy_total")
 						validatedMetrics["shelly.switch.energy_total"] = true
@@ -487,6 +668,10 @@ func TestMetricsBuilder(t *testing.T) {
 						}
 						_, ok := dp.Attributes().Get("shelly.component")
 						assert.False(t, ok)
+						_, ok = dp.Attributes().Get("shelly.device.alias")
+						assert.False(t, ok)
+						_, ok = dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
 					}
 				case "shelly.switch.frequency":
 					if tt.name != "reaggregate_set" {
@@ -504,6 +689,12 @@ func TestMetricsBuilder(t *testing.T) {
 						shellyComponentAttrVal, ok := dp.Attributes().Get("shelly.component")
 						assert.True(t, ok)
 						assert.Equal(t, "shelly.component-val", shellyComponentAttrVal.Str())
+						shellyDeviceAliasAttrVal, ok := dp.Attributes().Get("shelly.device.alias")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.alias-val", shellyDeviceAliasAttrVal.Str())
+						shellyDeviceIDAttrVal, ok := dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.id-val", shellyDeviceIDAttrVal.Str())
 					} else {
 						assert.False(t, validatedMetrics["shelly.switch.frequency"], "Found a duplicate in the metrics slice: shelly.switch.frequency")
 						validatedMetrics["shelly.switch.frequency"] = true
@@ -529,6 +720,10 @@ func TestMetricsBuilder(t *testing.T) {
 						}
 						_, ok := dp.Attributes().Get("shelly.component")
 						assert.False(t, ok)
+						_, ok = dp.Attributes().Get("shelly.device.alias")
+						assert.False(t, ok)
+						_, ok = dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
 					}
 				case "shelly.switch.output":
 					if tt.name != "reaggregate_set" {
@@ -546,6 +741,12 @@ func TestMetricsBuilder(t *testing.T) {
 						shellyComponentAttrVal, ok := dp.Attributes().Get("shelly.component")
 						assert.True(t, ok)
 						assert.Equal(t, "shelly.component-val", shellyComponentAttrVal.Str())
+						shellyDeviceAliasAttrVal, ok := dp.Attributes().Get("shelly.device.alias")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.alias-val", shellyDeviceAliasAttrVal.Str())
+						shellyDeviceIDAttrVal, ok := dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.id-val", shellyDeviceIDAttrVal.Str())
 					} else {
 						assert.False(t, validatedMetrics["shelly.switch.output"], "Found a duplicate in the metrics slice: shelly.switch.output")
 						validatedMetrics["shelly.switch.output"] = true
@@ -571,6 +772,10 @@ func TestMetricsBuilder(t *testing.T) {
 						}
 						_, ok := dp.Attributes().Get("shelly.component")
 						assert.False(t, ok)
+						_, ok = dp.Attributes().Get("shelly.device.alias")
+						assert.False(t, ok)
+						_, ok = dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
 					}
 				case "shelly.switch.power":
 					if tt.name != "reaggregate_set" {
@@ -588,6 +793,12 @@ func TestMetricsBuilder(t *testing.T) {
 						shellyComponentAttrVal, ok := dp.Attributes().Get("shelly.component")
 						assert.True(t, ok)
 						assert.Equal(t, "shelly.component-val", shellyComponentAttrVal.Str())
+						shellyDeviceAliasAttrVal, ok := dp.Attributes().Get("shelly.device.alias")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.alias-val", shellyDeviceAliasAttrVal.Str())
+						shellyDeviceIDAttrVal, ok := dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.id-val", shellyDeviceIDAttrVal.Str())
 					} else {
 						assert.False(t, validatedMetrics["shelly.switch.power"], "Found a duplicate in the metrics slice: shelly.switch.power")
 						validatedMetrics["shelly.switch.power"] = true
@@ -613,6 +824,10 @@ func TestMetricsBuilder(t *testing.T) {
 						}
 						_, ok := dp.Attributes().Get("shelly.component")
 						assert.False(t, ok)
+						_, ok = dp.Attributes().Get("shelly.device.alias")
+						assert.False(t, ok)
+						_, ok = dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
 					}
 				case "shelly.switch.temperature":
 					if tt.name != "reaggregate_set" {
@@ -630,6 +845,12 @@ func TestMetricsBuilder(t *testing.T) {
 						shellyComponentAttrVal, ok := dp.Attributes().Get("shelly.component")
 						assert.True(t, ok)
 						assert.Equal(t, "shelly.component-val", shellyComponentAttrVal.Str())
+						shellyDeviceAliasAttrVal, ok := dp.Attributes().Get("shelly.device.alias")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.alias-val", shellyDeviceAliasAttrVal.Str())
+						shellyDeviceIDAttrVal, ok := dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.id-val", shellyDeviceIDAttrVal.Str())
 					} else {
 						assert.False(t, validatedMetrics["shelly.switch.temperature"], "Found a duplicate in the metrics slice: shelly.switch.temperature")
 						validatedMetrics["shelly.switch.temperature"] = true
@@ -655,6 +876,10 @@ func TestMetricsBuilder(t *testing.T) {
 						}
 						_, ok := dp.Attributes().Get("shelly.component")
 						assert.False(t, ok)
+						_, ok = dp.Attributes().Get("shelly.device.alias")
+						assert.False(t, ok)
+						_, ok = dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
 					}
 				case "shelly.switch.voltage":
 					if tt.name != "reaggregate_set" {
@@ -672,6 +897,12 @@ func TestMetricsBuilder(t *testing.T) {
 						shellyComponentAttrVal, ok := dp.Attributes().Get("shelly.component")
 						assert.True(t, ok)
 						assert.Equal(t, "shelly.component-val", shellyComponentAttrVal.Str())
+						shellyDeviceAliasAttrVal, ok := dp.Attributes().Get("shelly.device.alias")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.alias-val", shellyDeviceAliasAttrVal.Str())
+						shellyDeviceIDAttrVal, ok := dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.id-val", shellyDeviceIDAttrVal.Str())
 					} else {
 						assert.False(t, validatedMetrics["shelly.switch.voltage"], "Found a duplicate in the metrics slice: shelly.switch.voltage")
 						validatedMetrics["shelly.switch.voltage"] = true
@@ -697,19 +928,58 @@ func TestMetricsBuilder(t *testing.T) {
 						}
 						_, ok := dp.Attributes().Get("shelly.component")
 						assert.False(t, ok)
+						_, ok = dp.Attributes().Get("shelly.device.alias")
+						assert.False(t, ok)
+						_, ok = dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
 					}
 				case "shelly.wifi.rssi":
-					assert.False(t, validatedMetrics["shelly.wifi.rssi"], "Found a duplicate in the metrics slice: shelly.wifi.rssi")
-					validatedMetrics["shelly.wifi.rssi"] = true
-					assert.Equal(t, pmetric.MetricTypeGauge, mi.Type())
-					assert.Equal(t, 1, mi.Gauge().DataPoints().Len())
-					assert.Equal(t, "WiFi signal strength of the device.", mi.Description())
-					assert.Equal(t, "dB", mi.Unit())
-					dp := mi.Gauge().DataPoints().At(0)
-					assert.Equal(t, start, dp.StartTimestamp())
-					assert.Equal(t, ts, dp.Timestamp())
-					assert.Equal(t, pmetric.NumberDataPointValueTypeInt, dp.ValueType())
-					assert.Equal(t, int64(1), dp.IntValue())
+					if tt.name != "reaggregate_set" {
+						assert.False(t, validatedMetrics["shelly.wifi.rssi"], "Found a duplicate in the metrics slice: shelly.wifi.rssi")
+						validatedMetrics["shelly.wifi.rssi"] = true
+						assert.Equal(t, pmetric.MetricTypeGauge, mi.Type())
+						assert.Equal(t, 1, mi.Gauge().DataPoints().Len())
+						assert.Equal(t, "WiFi signal strength of the device.", mi.Description())
+						assert.Equal(t, "dB", mi.Unit())
+						dp := mi.Gauge().DataPoints().At(0)
+						assert.Equal(t, start, dp.StartTimestamp())
+						assert.Equal(t, ts, dp.Timestamp())
+						assert.Equal(t, pmetric.NumberDataPointValueTypeInt, dp.ValueType())
+						assert.Equal(t, int64(1), dp.IntValue())
+						shellyDeviceAliasAttrVal, ok := dp.Attributes().Get("shelly.device.alias")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.alias-val", shellyDeviceAliasAttrVal.Str())
+						shellyDeviceIDAttrVal, ok := dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
+						assert.Equal(t, "shelly.device.id-val", shellyDeviceIDAttrVal.Str())
+					} else {
+						assert.False(t, validatedMetrics["shelly.wifi.rssi"], "Found a duplicate in the metrics slice: shelly.wifi.rssi")
+						validatedMetrics["shelly.wifi.rssi"] = true
+						assert.Equal(t, pmetric.MetricTypeGauge, mi.Type())
+						// 2 points: the merged one above, plus one with a different timestamp that must not have merged with it.
+						assert.Equal(t, 2, mi.Gauge().DataPoints().Len())
+						assert.Equal(t, ts+1, mi.Gauge().DataPoints().At(1).Timestamp())
+						assert.Equal(t, "WiFi signal strength of the device.", mi.Description())
+						assert.Equal(t, "dB", mi.Unit())
+						dp := mi.Gauge().DataPoints().At(0)
+						assert.Equal(t, start, dp.StartTimestamp())
+						assert.Equal(t, ts, dp.Timestamp())
+						assert.Equal(t, pmetric.NumberDataPointValueTypeInt, dp.ValueType())
+						switch aggMap["shelly.wifi.rssi"] {
+						case "sum":
+							assert.Equal(t, int64(4), dp.IntValue())
+						case "avg":
+							assert.Equal(t, int64(2), dp.IntValue())
+						case "min":
+							assert.Equal(t, int64(1), dp.IntValue())
+						case "max":
+							assert.Equal(t, int64(3), dp.IntValue())
+						}
+						_, ok := dp.Attributes().Get("shelly.device.alias")
+						assert.False(t, ok)
+						_, ok = dp.Attributes().Get("shelly.device.id")
+						assert.True(t, ok)
+					}
 				}
 			}
 		})

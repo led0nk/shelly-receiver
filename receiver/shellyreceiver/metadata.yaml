@@ -14,19 +14,9 @@ status:
     active: [led0nk]
 
 resource_attributes:
-  shelly.device.alias:
-    description: Human-readable alias from the receiver config, e.g. "wall rack mount".
-    type: string
-    enabled: true
-    stability: development
   shelly.device.gen:
     description: API generation of the device (2, 3, ...).
     type: int
-    enabled: true
-    stability: development
-  shelly.device.id:
-    description: Device ID reported by Shelly.GetDeviceInfo.
-    type: string
     enabled: true
     stability: development
   shelly.device.mac:
@@ -45,6 +35,14 @@ attributes:
     description: Component instance from GetStatus, e.g. "switch:0", "input:0".
     type: string
     requirement_level: recommended
+  shelly.device.alias:
+    description: Human-readable alias from the receiver config, e.g. "wall rack mount".
+    type: string
+    requirement_level: recommended
+  shelly.device.id:
+    description: Device ID reported by Shelly.GetDeviceInfo.
+    type: string
+    requirement_level: required
   shelly.interface:
     description: Network interface reported as connected (cloud, mqtt, ws).
     type: string
@@ -58,7 +56,7 @@ metrics:
     gauge:
       value_type: int
     unit: "1"
-    attributes: [shelly.interface]
+    attributes: [shelly.device.alias, shelly.device.id, shelly.interface]
   shelly.device.ram_free:
     description: Free heap memory of the device.
     enabled: true
@@ -66,6 +64,7 @@ metrics:
     gauge:
       value_type: int
     unit: By
+    attributes: [shelly.device.alias, shelly.device.id]
   shelly.device.up:
     description: 1 if the last scrape of this device succeeded, otherwise 0.
     enabled: true
@@ -73,6 +72,7 @@ metrics:
     gauge:
       value_type: int
     unit: "1"
+    attributes: [shelly.device.alias, shelly.device.id]
   shelly.device.uptime:
     description: Uptime of the device.
     enabled: true
@@ -80,6 +80,7 @@ metrics:
     gauge:
       value_type: int
     unit: s
+    attributes: [shelly.device.alias, shelly.device.id]
   shelly.input.state:
     description: 1 if the physical input is engaged, otherwise 0.
     enabled: true
@@ -87,7 +88,7 @@ metrics:
     gauge:
       value_type: int
     unit: "1"
-    attributes: [shelly.component]
+    attributes: [shelly.component, shelly.device.alias, shelly.device.id]
   shelly.switch.current:
     description: Current of the switch component.
     enabled: true
@@ -95,7 +96,7 @@ metrics:
     gauge:
       value_type: double
     unit: A
-    attributes: [shelly.component]
+    attributes: [shelly.component, shelly.device.alias, shelly.device.id]
   shelly.switch.energy_returned_total:
     description: Total energy returned, cumulative.
     enabled: true
@@ -105,7 +106,7 @@ metrics:
       monotonic: true
       aggregation_temporality: cumulative
     unit: W.h
-    attributes: [shelly.component]
+    attributes: [shelly.component, shelly.device.alias, shelly.device.id]
   shelly.switch.energy_total:
     description: Total energy consumed, cumulative.
     enabled: true
@@ -115,7 +116,7 @@ metrics:
       monotonic: true
       aggregation_temporality: cumulative
     unit: W.h
-    attributes: [shelly.component]
+    attributes: [shelly.component, shelly.device.alias, shelly.device.id]
   shelly.switch.frequency:
     description: Line frequency.
     enabled: true
@@ -123,7 +124,7 @@ metrics:
     gauge:
       value_type: double
     unit: Hz
-    attributes: [shelly.component]
+    attributes: [shelly.component, shelly.device.alias, shelly.device.id]
   shelly.switch.output:
     description: 1 if the switch output is on, otherwise 0.
     enabled: true
@@ -131,7 +132,7 @@ metrics:
     gauge:
       value_type: int
     unit: "1"
-    attributes: [shelly.component]
+    attributes: [shelly.component, shelly.device.alias, shelly.device.id]
   shelly.switch.power:
     description: Instantaneous power of the switch component.
     enabled: true
@@ -139,7 +140,7 @@ metrics:
     gauge:
       value_type: double
     unit: W
-    attributes: [shelly.component]
+    attributes: [shelly.component, shelly.device.alias, shelly.device.id]
   shelly.switch.temperature:
     description: Internal temperature of the switch component.
     enabled: true
@@ -147,7 +148,7 @@ metrics:
     gauge:
       value_type: double
     unit: Cel
-    attributes: [shelly.component]
+    attributes: [shelly.component, shelly.device.alias, shelly.device.id]
   shelly.switch.voltage:
     description: Voltage of the switch component.
     enabled: true
@@ -155,7 +156,7 @@ metrics:
     gauge:
       value_type: double
     unit: V
-    attributes: [shelly.component]
+    attributes: [shelly.component, shelly.device.alias, shelly.device.id]
   shelly.wifi.rssi:
     description: WiFi signal strength of the device.
     enabled: true
@@ -163,3 +164,4 @@ metrics:
     gauge:
       value_type: int
     unit: dB
+    attributes: [shelly.device.alias, shelly.device.id]

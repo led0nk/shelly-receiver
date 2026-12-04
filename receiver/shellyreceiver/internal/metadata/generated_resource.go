@@ -21,24 +21,10 @@ func NewResourceBuilder(rac ResourceAttributesConfig) *ResourceBuilder {
 	}
 }
 
-// SetShellyDeviceAlias sets provided value as "shelly.device.alias" attribute.
-func (rb *ResourceBuilder) SetShellyDeviceAlias(val string) {
-	if rb.config.ShellyDeviceAlias.Enabled {
-		rb.res.Attributes().PutStr("shelly.device.alias", val)
-	}
-}
-
 // SetShellyDeviceGen sets provided value as "shelly.device.gen" attribute.
 func (rb *ResourceBuilder) SetShellyDeviceGen(val int64) {
 	if rb.config.ShellyDeviceGen.Enabled {
 		rb.res.Attributes().PutInt("shelly.device.gen", val)
-	}
-}
-
-// SetShellyDeviceID sets provided value as "shelly.device.id" attribute.
-func (rb *ResourceBuilder) SetShellyDeviceID(val string) {
-	if rb.config.ShellyDeviceID.Enabled {
-		rb.res.Attributes().PutStr("shelly.device.id", val)
 	}
 }
 

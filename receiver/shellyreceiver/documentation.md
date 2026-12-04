@@ -24,6 +24,8 @@ metrics:
 
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
+| shelly.device.alias | Human-readable alias from the receiver config, e.g. "wall rack mount". | Any Str | Recommended | - |
+| shelly.device.id | Device ID reported by Shelly.GetDeviceInfo. | Any Str | Required | - |
 | shelly.interface | Network interface reported as connected (cloud, mqtt, ws). | Any Str | Recommended | - |
 
 ### shelly.device.ram_free
@@ -34,6 +36,13 @@ Free heap memory of the device.
 | ---- | ----------- | ---------- | --------- |
 | By | Gauge | Int | Development |
 
+#### Attributes
+
+| Name | Description | Values | Requirement Level | Semantic Convention |
+| ---- | ----------- | ------ | ----------------- | ------------------- |
+| shelly.device.alias | Human-readable alias from the receiver config, e.g. "wall rack mount". | Any Str | Recommended | - |
+| shelly.device.id | Device ID reported by Shelly.GetDeviceInfo. | Any Str | Required | - |
+
 ### shelly.device.up
 
 1 if the last scrape of this device succeeded, otherwise 0.
@@ -42,6 +51,13 @@ Free heap memory of the device.
 | ---- | ----------- | ---------- | --------- |
 | 1 | Gauge | Int | Development |
 
+#### Attributes
+
+| Name | Description | Values | Requirement Level | Semantic Convention |
+| ---- | ----------- | ------ | ----------------- | ------------------- |
+| shelly.device.alias | Human-readable alias from the receiver config, e.g. "wall rack mount". | Any Str | Recommended | - |
+| shelly.device.id | Device ID reported by Shelly.GetDeviceInfo. | Any Str | Required | - |
+
 ### shelly.device.uptime
 
 Uptime of the device.
@@ -49,6 +65,13 @@ Uptime of the device.
 | Unit | Metric Type | Value Type | Stability |
 | ---- | ----------- | ---------- | --------- |
 | s | Gauge | Int | Development |
+
+#### Attributes
+
+| Name | Description | Values | Requirement Level | Semantic Convention |
+| ---- | ----------- | ------ | ----------------- | ------------------- |
+| shelly.device.alias | Human-readable alias from the receiver config, e.g. "wall rack mount". | Any Str | Recommended | - |
+| shelly.device.id | Device ID reported by Shelly.GetDeviceInfo. | Any Str | Required | - |
 
 ### shelly.input.state
 
@@ -63,6 +86,8 @@ Uptime of the device.
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
 | shelly.component | Component instance from GetStatus, e.g. "switch:0", "input:0". | Any Str | Recommended | - |
+| shelly.device.alias | Human-readable alias from the receiver config, e.g. "wall rack mount". | Any Str | Recommended | - |
+| shelly.device.id | Device ID reported by Shelly.GetDeviceInfo. | Any Str | Required | - |
 
 ### shelly.switch.current
 
@@ -77,6 +102,8 @@ Current of the switch component.
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
 | shelly.component | Component instance from GetStatus, e.g. "switch:0", "input:0". | Any Str | Recommended | - |
+| shelly.device.alias | Human-readable alias from the receiver config, e.g. "wall rack mount". | Any Str | Recommended | - |
+| shelly.device.id | Device ID reported by Shelly.GetDeviceInfo. | Any Str | Required | - |
 
 ### shelly.switch.energy_returned_total
 
@@ -91,6 +118,8 @@ Total energy returned, cumulative.
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
 | shelly.component | Component instance from GetStatus, e.g. "switch:0", "input:0". | Any Str | Recommended | - |
+| shelly.device.alias | Human-readable alias from the receiver config, e.g. "wall rack mount". | Any Str | Recommended | - |
+| shelly.device.id | Device ID reported by Shelly.GetDeviceInfo. | Any Str | Required | - |
 
 ### shelly.switch.energy_total
 
@@ -105,6 +134,8 @@ Total energy consumed, cumulative.
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
 | shelly.component | Component instance from GetStatus, e.g. "switch:0", "input:0". | Any Str | Recommended | - |
+| shelly.device.alias | Human-readable alias from the receiver config, e.g. "wall rack mount". | Any Str | Recommended | - |
+| shelly.device.id | Device ID reported by Shelly.GetDeviceInfo. | Any Str | Required | - |
 
 ### shelly.switch.frequency
 
@@ -119,6 +150,8 @@ Line frequency.
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
 | shelly.component | Component instance from GetStatus, e.g. "switch:0", "input:0". | Any Str | Recommended | - |
+| shelly.device.alias | Human-readable alias from the receiver config, e.g. "wall rack mount". | Any Str | Recommended | - |
+| shelly.device.id | Device ID reported by Shelly.GetDeviceInfo. | Any Str | Required | - |
 
 ### shelly.switch.output
 
@@ -133,6 +166,8 @@ Line frequency.
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
 | shelly.component | Component instance from GetStatus, e.g. "switch:0", "input:0". | Any Str | Recommended | - |
+| shelly.device.alias | Human-readable alias from the receiver config, e.g. "wall rack mount". | Any Str | Recommended | - |
+| shelly.device.id | Device ID reported by Shelly.GetDeviceInfo. | Any Str | Required | - |
 
 ### shelly.switch.power
 
@@ -147,6 +182,8 @@ Instantaneous power of the switch component.
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
 | shelly.component | Component instance from GetStatus, e.g. "switch:0", "input:0". | Any Str | Recommended | - |
+| shelly.device.alias | Human-readable alias from the receiver config, e.g. "wall rack mount". | Any Str | Recommended | - |
+| shelly.device.id | Device ID reported by Shelly.GetDeviceInfo. | Any Str | Required | - |
 
 ### shelly.switch.temperature
 
@@ -161,6 +198,8 @@ Internal temperature of the switch component.
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
 | shelly.component | Component instance from GetStatus, e.g. "switch:0", "input:0". | Any Str | Recommended | - |
+| shelly.device.alias | Human-readable alias from the receiver config, e.g. "wall rack mount". | Any Str | Recommended | - |
+| shelly.device.id | Device ID reported by Shelly.GetDeviceInfo. | Any Str | Required | - |
 
 ### shelly.switch.voltage
 
@@ -175,6 +214,8 @@ Voltage of the switch component.
 | Name | Description | Values | Requirement Level | Semantic Convention |
 | ---- | ----------- | ------ | ----------------- | ------------------- |
 | shelly.component | Component instance from GetStatus, e.g. "switch:0", "input:0". | Any Str | Recommended | - |
+| shelly.device.alias | Human-readable alias from the receiver config, e.g. "wall rack mount". | Any Str | Recommended | - |
+| shelly.device.id | Device ID reported by Shelly.GetDeviceInfo. | Any Str | Required | - |
 
 ### shelly.wifi.rssi
 
@@ -184,12 +225,17 @@ WiFi signal strength of the device.
 | ---- | ----------- | ---------- | --------- |
 | dB | Gauge | Int | Development |
 
+#### Attributes
+
+| Name | Description | Values | Requirement Level | Semantic Convention |
+| ---- | ----------- | ------ | ----------------- | ------------------- |
+| shelly.device.alias | Human-readable alias from the receiver config, e.g. "wall rack mount". | Any Str | Recommended | - |
+| shelly.device.id | Device ID reported by Shelly.GetDeviceInfo. | Any Str | Required | - |
+
 ## Resource Attributes
 
 | Name | Description | Values | Enabled | Semantic Convention | Stability |
 | ---- | ----------- | ------ | ------- | ------------------- | --------- |
-| shelly.device.alias | Human-readable alias from the receiver config, e.g. "wall rack mount". | Any Str | true | - | Development |
 | shelly.device.gen | API generation of the device (2, 3, ...). | Any Int | true | - | Development |
-| shelly.device.id | Device ID reported by Shelly.GetDeviceInfo. | Any Str | true | - | Development |
 | shelly.device.mac | MAC address reported by Shelly.GetDeviceInfo. | Any Str | true | - | Development |
 | shelly.device.model | Model string, e.g. S3SW-001P16EU. | Any Str | true | - | Development |

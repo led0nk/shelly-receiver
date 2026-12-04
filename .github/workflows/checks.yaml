@@ -32,3 +32,9 @@ jobs:
 
       - name: Generated-code check
         run: make gencheck
+
+      - name: Collector build
+        run: make build-dist
+
+      - name: Component present
+        run: ./dist/otelcol-shelly components | grep -q "name: shelly"

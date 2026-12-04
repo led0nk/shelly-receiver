@@ -19,9 +19,6 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Install tools
-        run: make install-tools
-
       - name: Vet
         run: make vet
 
@@ -33,6 +30,9 @@ jobs:
 
       - name: Generated-code check
         run: make gencheck
+
+      - name: Vulnerability check
+        run: make vulncheck
 
       - name: Collector build
         run: make build-dist

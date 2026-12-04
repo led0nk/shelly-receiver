@@ -1,8 +1,3 @@
-version: "2"
-
-linters:
-  default: standard
-
 formatters:
   enable:
     - gci
@@ -18,3 +13,191 @@ formatters:
       extra:
         group-params: true
         clothe-returns: true
+        balance-calls: true
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+linters:
+  enable:
+    - copyloopvar
+    - decorder
+    - depguard
+    - errcheck
+    - errorlint
+    - exhaustive
+    - forbidigo
+    - gocritic
+    - gosec
+    - govet
+    - misspell
+    - modernize
+    - nolintlint
+    - predeclared
+    - reassign
+    - revive
+    - staticcheck
+    - testifylint
+    - thelper
+    - unconvert
+    - unparam
+    - unused
+    - usestdlibvars
+    - usetesting
+    - wastedassign
+    - whitespace
+
+  exclusions:
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+
+    warn-unused: true
+
+  settings:
+    depguard:
+      rules:
+        denied-deps:
+          deny:
+            - pkg: go.uber.org/atomic
+              desc: Use 'sync/atomic' instead of go.uber.org/atomic
+            - pkg: github.com/pkg/errors
+              desc: Use 'errors' or 'fmt' instead of github.com/pkg/errors
+            - pkg: github.com/hashicorp/go-multierror
+              desc: Use go.uber.org/multierr instead of github.com/hashicorp/go-multierror
+            - pkg: math/rand$
+              desc: Use math/rand/v2 instead of math/rand
+            - pkg: gopkg.in/yaml.v3
+              desc: Use go.yaml.in/yaml/v3 instead of gopkg.in/yaml.v3
+
+    exhaustive:
+      default-signifies-exhaustive: true
+      explicit-exhaustive: true
+      ignore-constants: pmetric.MetricTypeEmpty
+
+    gocritic:
+      disabled-checks:
+        - badRegexp
+        - commentedOutCode
+        - deferInLoop
+        - exposedSyncMutex
+        - filepathJoin
+        - hugeParam
+        - importShadow
+        - ptrToRefParam
+        - returnAfterHttpError
+        - todoCommentWithoutDetail
+        - tooManyResultsChecker
+        - unnamedResult
+        - whyNoLint
+      enable-all: true
+
+    govet:
+      disable:
+        - fieldalignment
+      enable-all: true
+      settings:
+        printf:
+          funcs:
+            - Infof
+            - Warnf
+            - Errorf
+            - Fatalf
+
+    misspell:
+      ignore-rules:
+        - cancelled
+      locale: US
+
+    modernize:
+      disable:
+        - importcomment
+
+    nolintlint:
+      require-specific: true
+
+    predeclared:
+      ignore:
+        - copy
+
+    revive:
+      confidence: 0.8
+      rules:
+        - name: blank-imports
+        - name: context-as-argument
+        - name: context-keys-type
+        - name: dot-imports
+        - name: early-return
+          arguments:
+            - preserveScope
+        - name: empty-block
+        - name: error-naming
+        - name: error-return
+        - name: error-strings
+        - name: errorf
+        - name: increment-decrement
+        - name: indent-error-flow
+        - name: range
+        - name: receiver-naming
+        - name: redefines-builtin-id
+        - name: superfluous-else
+          arguments:
+            - preserveScope
+        - name: time-naming
+        - name: unexported-return
+        - name: unreachable-code
+        - name: unused-parameter
+        - name: unused-receiver
+        - name: use-any
+        - name: use-errors-new
+        - name: var-declaration
+        - name: var-naming
+
+    staticcheck:
+      checks:
+        - all
+        - -ST1003
+        - -ST1005
+        - -ST1011
+
+    testifylint:
+      disable:
+        - encoded-compare
+        - float-compare
+        - require-error
+        - suite-subtest-run
+      enable-all: true
+
+    thelper:
+      benchmark:
+        begin: false
+      fuzz:
+        begin: false
+      tb:
+        begin: false
+      test:
+        begin: false
+
+    usetesting:
+      context-background: true
+
+output:
+  formats:
+    text:
+      path: stdout
+      print-linter-name: true
+      print-issued-lines: true
+  show-stats: false
+
+run:
+  allow-parallel-runners: true
+  concurrency: 4
+  modules-download-mode: readonly
+  issues-exit-code: 1
+  tests: true
+  timeout: 30m
+
+version: "2"

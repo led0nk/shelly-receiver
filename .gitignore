@@ -1,7 +1,5 @@
-dist/
 .tools/
-.env
-.null-ls_*
+null-ls_*
 .gencheck/
 dist/
 tmp/

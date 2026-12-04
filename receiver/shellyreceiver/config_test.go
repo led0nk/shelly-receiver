@@ -1,7 +1,6 @@
 package shellyreceiver
 
 import (
-	"errors"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -67,8 +66,7 @@ func TestConfigValidate(t *testing.T) {
 				assert.NoError(t, err)
 				return
 			}
-			assert.True(t, errors.Is(err, tc.expected),
-				"expected error %v, got: %v", tc.expected, err)
+			assert.ErrorIs(t, err, tc.expected)
 		})
 	}
 }

@@ -65,7 +65,7 @@ type statusPayload struct {
 
 	Sys struct {
 		Uptime  int64 `json:"uptime"`
-		RamFree int64 `json:"ram_free"`
+		RAMFree int64 `json:"ram_free"`
 	} `json:"sys"`
 
 	Wifi struct {
@@ -123,7 +123,8 @@ func newScraper(cfg *Config, settings receiver.Settings) *shellyScraper {
 		settings: settings.TelemetrySettings,
 		mb: metadata.NewMetricsBuilder(
 			cfg.MetricsBuilderConfig,
-			settings),
+			settings,
+		),
 	}
 }
 
@@ -140,15 +141,15 @@ func (s *shellyScraper) start(ctx context.Context, host component.Host) error {
 			continue
 		}
 
-		resp, err := s.doRequest(ctx, device, getDeviceInfoURL)
+		resp, err := doRequest(ctx, device, getDeviceInfoURL)
 		if err != nil {
 			errs = multierr.Append(errs, err)
 			continue
 		}
 
 		defer func() {
-			if err := resp.Body.Close(); err != nil {
-				errs = multierr.Append(errs, err)
+			if closeErr := resp.Body.Close(); closeErr != nil {
+				errs = multierr.Append(errs, closeErr)
 			}
 		}()
 
@@ -183,7 +184,7 @@ func (s *shellyScraper) scrape(ctx context.Context) (pmetric.Metrics, error) {
 	for _, device := range s.devices {
 		alias := device.cfg.Alias
 
-		resp, err := s.doRequest(ctx, device, getStatusURL)
+		resp, err := doRequest(ctx, device, getStatusURL)
 		if err != nil {
 			s.mb.RecordShellyDeviceUpDataPoint(ts, 0, alias, device.id)
 			s.mb.EmitForResource(metadata.WithResource(device.resource))
@@ -192,8 +193,8 @@ func (s *shellyScraper) scrape(ctx context.Context) (pmetric.Metrics, error) {
 		}
 
 		defer func() {
-			if err := resp.Body.Close(); err != nil {
-				errs = multierr.Append(errs, err)
+			if closeErr := resp.Body.Close(); closeErr != nil {
+				errs = multierr.Append(errs, closeErr)
 			}
 		}()
 
@@ -220,7 +221,7 @@ func (s *shellyScraper) scrape(ctx context.Context) (pmetric.Metrics, error) {
 			s.mb.RecordShellySwitchOutputDataPoint(ts, boolToInt64(sw.Output), componentSwitch0, alias, device.id)
 		}
 		s.mb.RecordShellyDeviceUptimeDataPoint(ts, payload.Sys.Uptime, alias, device.id)
-		s.mb.RecordShellyDeviceRAMFreeDataPoint(ts, payload.Sys.RamFree, alias, device.id)
+		s.mb.RecordShellyDeviceRAMFreeDataPoint(ts, payload.Sys.RAMFree, alias, device.id)
 		s.mb.RecordShellyWifiRssiDataPoint(ts, int64(payload.Wifi.Rssi), alias, device.id)
 
 		s.mb.RecordShellyConnectedDataPoint(ts, boolToInt64(payload.Cloud.Connected), alias, device.id, interfaceCloud)
@@ -236,7 +237,7 @@ func (s *shellyScraper) scrape(ctx context.Context) (pmetric.Metrics, error) {
 	return s.mb.Emit(), errs
 }
 
-func (s *shellyScraper) doRequest(
+func doRequest(
 	ctx context.Context,
 	device *shellyDevice,
 	path string,
@@ -247,7 +248,8 @@ func (s *shellyScraper) doRequest(
 		ctx,
 		http.MethodGet,
 		url,
-		nil)
+		http.NoBody,
+	)
 	if err != nil {
 		return nil, fmt.Errorf("request %s: %w", url, err)
 	}

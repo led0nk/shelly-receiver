@@ -1,0 +1,15 @@
+dist:
+  name: otelcol-shelly
+  description: OpenTelemetry Collector with the shelly receiver
+  output_path: ./dist
+  otelcol_version: 0.166.0
+
+receivers:
+  - gomod: github.com/led0nk/shelly-receiver v0.0.0
+    import: github.com/led0nk/shelly-receiver/receiver/shellyreceiver
+    name: shellyreceiver
+    path: .
+
+exporters:
+  - gomod: go.opentelemetry.io/collector/exporter/otlpexporter v0.166.0
+  - gomod: go.opentelemetry.io/collector/exporter/debugexporter v0.166.0

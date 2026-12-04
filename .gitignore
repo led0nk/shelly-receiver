@@ -3,3 +3,5 @@ dist/
 .env
 .null-ls_*
 .gencheck/
+dist/
+tmp/

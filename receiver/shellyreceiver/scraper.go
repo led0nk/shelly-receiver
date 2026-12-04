@@ -168,6 +168,9 @@ func (s *shellyScraper) start(ctx context.Context, host component.Host) error {
 		rb.SetShellyDeviceMac(info.Mac)
 		rb.SetShellyDeviceModel(info.Model)
 		rb.SetShellyDeviceGen(int64(info.Gen))
+		if device.cfg.Alias != "" {
+			rb.SetShellyDeviceAlias(device.cfg.Alias)
+		}
 
 		device.resource = rb.Emit()
 	}

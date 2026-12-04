@@ -63,5 +63,6 @@ func createMetricsReceiver(
 		&conf.ControllerConfig,
 		params,
 		consumer,
-		scraperhelper.AddMetricsScraper(metadata.Type, ms))
+		scraperhelper.AddMetricsScraper(metadata.Type, ms),
+	)
 }

@@ -189,6 +189,7 @@ func TestMetricsBuilder(t *testing.T) {
 			mb.RecordShellyWifiRssiDataPoint(ts, 1)
 
 			rb := mb.NewResourceBuilder()
+			rb.SetShellyDeviceAlias("shelly.device.alias-val")
 			rb.SetShellyDeviceGen(17)
 			rb.SetShellyDeviceID("shelly.device.id-val")
 			rb.SetShellyDeviceMac("shelly.device.mac-val")

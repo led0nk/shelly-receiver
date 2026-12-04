@@ -1286,6 +1286,12 @@ func NewMetricsBuilder(mbc MetricsBuilderConfig, settings receiver.Settings, opt
 		resourceAttributeIncludeFilter:        make(map[string]filter.Filter),
 		resourceAttributeExcludeFilter:        make(map[string]filter.Filter),
 	}
+	if mbc.ResourceAttributes.ShellyDeviceAlias.MetricsInclude != nil {
+		mb.resourceAttributeIncludeFilter["shelly.device.alias"] = filter.CreateFilter(mbc.ResourceAttributes.ShellyDeviceAlias.MetricsInclude)
+	}
+	if mbc.ResourceAttributes.ShellyDeviceAlias.MetricsExclude != nil {
+		mb.resourceAttributeExcludeFilter["shelly.device.alias"] = filter.CreateFilter(mbc.ResourceAttributes.ShellyDeviceAlias.MetricsExclude)
+	}
 	if mbc.ResourceAttributes.ShellyDeviceGen.MetricsInclude != nil {
 		mb.resourceAttributeIncludeFilter["shelly.device.gen"] = filter.CreateFilter(mbc.ResourceAttributes.ShellyDeviceGen.MetricsInclude)
 	}

@@ -7,13 +7,14 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/led0nk/shelly-receiver/receiver/shellyreceiver/internal/metadata"
 	"github.com/open-telemetry/opentelemetry-collector-contrib/pkg/golden"
 	"github.com/open-telemetry/opentelemetry-collector-contrib/pkg/pdatatest/pmetrictest"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.opentelemetry.io/collector/component/componenttest"
 	"go.opentelemetry.io/collector/receiver/receivertest"
+
+	"github.com/led0nk/shelly-receiver/receiver/shellyreceiver/internal/metadata"
 )
 
 func newMockDevice(t *testing.T) *httptest.Server {
@@ -25,14 +26,18 @@ func newMockDevice(t *testing.T) *httptest.Server {
 				t.Fatal(err)
 			}
 			w.WriteHeader(http.StatusOK)
-			w.Write(body)
+			if _, err := w.Write(body); err != nil {
+				t.Fatal(err)
+			}
 		case getStatusURL:
 			body, err := os.ReadFile(filepath.Join("testdata", "fixtures", "getstatus.json"))
 			if err != nil {
 				t.Fatal(err)
 			}
 			w.WriteHeader(http.StatusOK)
-			w.Write(body)
+			if _, err := w.Write(body); err != nil {
+				t.Fatal(err)
+			}
 		default:
 			w.WriteHeader(http.StatusNotFound)
 		}

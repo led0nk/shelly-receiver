@@ -5,12 +5,13 @@ import (
 	"fmt"
 	"net/url"
 
-	"github.com/led0nk/shelly-receiver/receiver/shellyreceiver/internal/metadata"
 	"go.opentelemetry.io/collector/config/confighttp"
 	"go.opentelemetry.io/collector/config/configopaque"
 	"go.opentelemetry.io/collector/confmap"
 	"go.opentelemetry.io/collector/scraper/scraperhelper"
 	"go.uber.org/multierr"
+
+	"github.com/led0nk/shelly-receiver/receiver/shellyreceiver/internal/metadata"
 )
 
 var (
@@ -57,13 +58,13 @@ func (cfg *Config) Validate() error {
 func (cfg *deviceConfig) Validate() error {
 	var errs error
 
-	if cfg.ClientConfig.Endpoint == "" {
+	if cfg.Endpoint == "" {
 		errs = multierr.Append(errs, errMissingEndpoint)
 	}
 
-	_, err := url.ParseRequestURI(cfg.ClientConfig.Endpoint)
+	_, err := url.ParseRequestURI(cfg.Endpoint)
 	if err != nil {
-		errs = multierr.Append(errs, fmt.Errorf("invalid endpoint %q: %w", cfg.ClientConfig.Endpoint, err))
+		errs = multierr.Append(errs, fmt.Errorf("invalid endpoint %q: %w", cfg.Endpoint, err))
 	}
 
 	// XOR: cover if either username or password is missing

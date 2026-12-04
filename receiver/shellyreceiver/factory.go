@@ -5,13 +5,14 @@ import (
 	"errors"
 	"time"
 
-	"github.com/led0nk/shelly-receiver/receiver/shellyreceiver/internal/metadata"
 	"go.opentelemetry.io/collector/component"
 	"go.opentelemetry.io/collector/consumer"
 	"go.opentelemetry.io/collector/receiver"
 	"go.opentelemetry.io/collector/receiver/xreceiver"
 	"go.opentelemetry.io/collector/scraper"
 	"go.opentelemetry.io/collector/scraper/scraperhelper"
+
+	"github.com/led0nk/shelly-receiver/receiver/shellyreceiver/internal/metadata"
 )
 
 const (

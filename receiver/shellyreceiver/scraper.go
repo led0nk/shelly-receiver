@@ -7,12 +7,13 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/led0nk/shelly-receiver/receiver/shellyreceiver/internal/metadata"
 	"go.opentelemetry.io/collector/component"
 	"go.opentelemetry.io/collector/pdata/pcommon"
 	"go.opentelemetry.io/collector/pdata/pmetric"
 	"go.opentelemetry.io/collector/receiver"
 	"go.uber.org/multierr"
+
+	"github.com/led0nk/shelly-receiver/receiver/shellyreceiver/internal/metadata"
 )
 
 const (
@@ -145,7 +146,11 @@ func (s *shellyScraper) start(ctx context.Context, host component.Host) error {
 			continue
 		}
 
-		defer resp.Body.Close()
+		defer func() {
+			if err := resp.Body.Close(); err != nil {
+				errs = multierr.Append(errs, err)
+			}
+		}()
 
 		var info deviceInfo
 		if err = json.NewDecoder(resp.Body).Decode(&info); err != nil {
@@ -183,7 +188,11 @@ func (s *shellyScraper) scrape(ctx context.Context) (pmetric.Metrics, error) {
 			continue
 		}
 
-		defer resp.Body.Close()
+		defer func() {
+			if err := resp.Body.Close(); err != nil {
+				errs = multierr.Append(errs, err)
+			}
+		}()
 
 		var payload statusPayload
 		err = json.NewDecoder(resp.Body).Decode(&payload)
@@ -250,7 +259,9 @@ func (s *shellyScraper) doRequest(
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		resp.Body.Close()
+		if err := resp.Body.Close(); err != nil {
+			return nil, fmt.Errorf("request %s: %w", url, err)
+		}
 		return nil, fmt.Errorf("unexpected status %d from %s", resp.StatusCode, url)
 	}
 

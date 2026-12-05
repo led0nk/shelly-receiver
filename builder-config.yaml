@@ -2,7 +2,6 @@ dist:
   name: otelcol-shelly
   description: OpenTelemetry Collector with the shelly receiver
   output_path: ./dist
-  otelcol_version: 0.166.0
 
 receivers:
   - gomod: github.com/led0nk/shelly-receiver v0.0.0

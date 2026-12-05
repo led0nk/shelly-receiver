@@ -1,4 +1,4 @@
-FROM docker.io/library/golang:1.26-alpine AS builder
+FROM docker.io/library/golang:1.27-alpine AS builder
 WORKDIR /build
 
 # ocb (and the other repo tools) come from the go.mod tool directives, so

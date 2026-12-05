@@ -2,5 +2,33 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended"
+  ],
+  "packageRules": [
+    {
+      "description": "otl collector core and contrib deps move together: minor bumps can break receivers",
+      "matchManagers": ["gomod"],
+      "matchPackageNames": [
+        "go.opentelemetry.io/collector/**",
+        "github.com/open-telemetry/opentelemetry-collector-contrib/**"
+      ],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "otel-collector deps"
+    },
+    {
+      "description": "dev tools (golangci-lint, govulncheck) in their own batch",
+      "matchManagers": ["gomod"],
+      "matchDepNames": [
+        "github.com/golangci/golangci-lint/v2",
+        "golang.org/x/vuln"
+      ],
+      "groupName": "go devtools"
+    },
+    {
+      "description": "never bump the builder image Go major: it must follow the go.mod directive, not lead it",
+      "matchManagers": ["dockerfile"],
+      "matchDepNames": ["golang"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    }
   ]
 }
